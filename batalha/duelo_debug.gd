@@ -1,5 +1,5 @@
 extends ColorRect
-## Arena local para dois lados humanos. Não lê nem altera o salvamento.
+## Arena local com controle manual ou automático. Não lê nem altera o salvamento.
 signal sair
 const Motor = preload("res://batalha/motor.gd")
 const Calculo = preload("res://batalha/calculo.gd")
@@ -23,6 +23,34 @@ var _vez: int
 var _acoes: Array
 var _fonte := SystemFont.new()
 
+const IA = preload("res://batalha/ia.gd")
+var _ia := IA.new()
+var _modo := 0
+var _ritmo := 1
+var _tempo := 0.0
+
+func _automatico() -> bool:
+	return _vez >= 0 and (_modo == 2 or (_modo == 1 and _vez >= 3))
+
+func _process(delta: float) -> void:
+	if not visible or not _automatico():
+		return
+	_tempo += delta * _ritmo
+	if _tempo >= 1.2:
+		_tempo = 0.0
+		_agir(_ia.escolher(motor.visao(1 if _vez >= 3 else 0)))
+
+func _controle(modo: int) -> void:
+	_modo = modo
+	_tempo = 0.0
+	_selecionado = ""
+	_nota = ["Você controla as duas equipes.", "Você controla A. A IA controla B.", "A IA controla as duas equipes."][_modo]
+	_mostrar()
+
+func _velocidade() -> void:
+	_ritmo = 1 if _ritmo == 4 else _ritmo * 2
+	_mostrar()
+
 func _ready() -> void:
 	color = FUNDO
 	get_window().size_changed.connect(_dimensionar)
@@ -41,14 +69,16 @@ func _ajustar() -> void:
 	_tela.scale = Vector2.ONE * zoom
 	_tela.position = (size - Vector2(LARGURA, ALTURA) * zoom) * 0.5
 
+func definir_equipe(ids: Array) -> void:
+	var restantes := _elenco.filter(func(id: String) -> bool: return id not in ids)
+	_elenco = ids + restantes
+
 func _novo(sortear: bool) -> void:
 	if sortear:
 		_elenco.shuffle()
 	motor = Motor.new(Calculo.new(123))
 	motor.iniciar(_elenco.slice(0, 3), _elenco.slice(3, 6))
-	_nota = "Controle os dois lados. Escolha um golpe e clique no alvo destacado."
-	_selecionado = ""
-	_mostrar()
+	_controle(_modo)
 
 func _estilo(cor: Color, borda: Color = Color.TRANSPARENT) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -111,7 +141,7 @@ func _carta(i: int, x: int, pos: int) -> void:
 		card.add_theme_stylebox_override("normal", _estilo(Color("493e2c"), OURO))
 	var qual := "VANGUARDA" if pos == 0 else "RETAGUARDA"
 	_rotulo(qual, x+13, 100, 144, 19, 12, cor)
-	_rotulo("ALVO" if alvo else ("SUA VEZ" if ativo else ""), x+195,100,73,19,12,OURO)
+	_rotulo("ALVO" if alvo else ("VEZ DA IA" if ativo and _automatico() else "SUA VEZ" if ativo else ""), x+195,100,73,19,12,OURO)
 	if f.hp <= 0:
 		_rotulo("Vaga livre", x+14,136,240,40,19,SUAVE)
 		return
@@ -177,11 +207,11 @@ func _mostrar() -> void:
 		n.queue_free()
 	_vez = motor.vez()
 	var lado := 1 if _vez >= 3 else 0
-	_estado = motor.visao(lado)
+	_estado = motor.visao(lado if _modo == 0 else 0)
 	_acoes = _estado.acoes
 	var fim := motor.resultado != ""
-	var entrada: bool = not fim and _acoes[0][0] == "entrar"
-	_rotulo("DUELO MANUAL   /   RODADA %02d" % motor.rodada,18,10,290,36,16,OURO)
+	var entrada: bool = not fim and not _automatico() and _acoes[0][0] == "entrar"
+	_rotulo("DUELO   /   RODADA %02d" % motor.rodada,18,10,290,36,16,OURO)
 	var titulo := ""
 	if fim:
 		titulo = "Empate" if motor.resultado == "empate" else "Vitória da equipe " + motor.resultado.to_upper()
@@ -206,6 +236,13 @@ func _mostrar() -> void:
 	if fim:
 		_botao("Revanche",350,322,220,54,_novo.bind(false),OURO)
 		_botao("Voltar ao carro",590,322,220,54,sair.emit)
+		return
+	for k in range(3):
+		_botao(["Dois jogadores", "Contra IA", "Automático"][k],18+k*169,438,162,34,_controle.bind(k),TEXTO,k == _modo)
+	_botao("%dx" % _ritmo,530,438,74,34,_velocidade)
+	_rotulo("F5  ·  Voltar ao carro",630,438,500,34,14,SUAVE)
+	if _automatico():
+		_rotulo("A IA escolhe a ação de " + _nome(_vez),18,306,1100,46,21,CORES[lado])
 		return
 	if entrada or _selecionado == "trocar":
 		var reserva: int = _estado.times[lado][2]
@@ -240,4 +277,3 @@ func _mostrar() -> void:
 		for i: int in _estado.fila:
 			fila.append(_nome(i))
 		_rotulo("Ordem    " + "   →   ".join(fila),375,391,765,42,16,SUAVE)
-	_rotulo("F5  ·  Voltar ao carro      /      Passe o mouse nos golpes para ver os efeitos.",18,440,1100,26,14,SUAVE)

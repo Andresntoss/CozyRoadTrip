@@ -1,4 +1,4 @@
-# Monster Taming 0.0.2
+# Monster Taming 0.0.3
 
 Módulo isolado em GDScript. Na raiz que contém project.godot, execute com o binário da Godot disponível no PATH.
 
@@ -51,7 +51,7 @@ Cada partida usa um núcleo novo. Em vez de uma string, cada integrante pode rec
 - Passe a agir um comando de acoes(). Golpes usam [ID, indivíduo]. Inverter usa o índice do aliado. Trocar e entrar usam a posição de destino (0 frente ou 1 atrás). Uma entrada obrigatória aguarda a escolha sem gastar ação. Comandos inválidos retornam false.
 - Resultado vazio indica duelo ativo. Valores finais são a, b ou empate. O empate conta como derrota para ambos. A interface pode controlar o intervalo entre comandos sem mudar a resolução.
 - Se não restar oponente em campo, o motor encerra as ações da rodada e aplica os efeitos finais antes das reposições. O custo de Seiva Partilhada é considerado perda de HP para despertar. Provocar aceita golpes ofensivos e permite troca. O catálogo atual contém somente golpes de alvo único sem carregamento.
-- Os testes de controle aleatório usam 300 sementes e repetem cada partida. O teto de segurança só denuncia impasses. IA estratégica, interface, persistência e integração da viagem ficam fora deste módulo.
+- Os testes de controle aleatório usam 300 sementes e repetem cada partida. O teto de segurança só denuncia impasses. O motor permanece independente da interface e da IA.
 
 ```sh
 godot --headless --path . --script res://batalha/testes_motor.gd
@@ -64,3 +64,13 @@ Com a janela do jogo em foco, F5 abre um duelo local. Você controla as duas equ
 Sortear equipes reinicia o duelo com seis das sete formas básicas. Revanche repete a composição inicial e a semente. Fugir, Esc ou F5 voltam ao carro e restauram a pausa anterior. O teste não concede recompensas nem consome itens.
 
 Para verificar a interface após a importação do projeto, rode `godot --headless --path . --script res://batalha/testes_duelo.gd`.
+
+## 0.0.3 • Controles do duelo
+
+Na barra inferior, Dois jogadores mantém o teste manual. Contra IA deixa A com você e B com o computador. Automático entrega as duas equipes à IA. É possível alternar durante a partida. Nos dois modos com IA, a tela usa a perspectiva de A. Voltar a Dois jogadores permite ver a reserva de B na vez dela.
+
+O botão 1x alterna entre 1x, 2x e 4x. A IA aguarda 1,2 s, 0,6 s ou 0,3 s por ação. Não há limite de tempo para o jogador.
+
+A IA ofensiva estima dano com atributos básicos dos oponentes revelados, considera recuo e prioriza nocautes. Não prevê proteção do parceiro, não planeja trocas nem usa suporte de forma estratégica. Na reposição escolhe a primeira opção legal.
+
+Para comparar os eventos nas três velocidades, execute `godot --headless --script res://batalha/testes_ia.gd`.
