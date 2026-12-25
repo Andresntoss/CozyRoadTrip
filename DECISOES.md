@@ -16,7 +16,7 @@ O formato principal é Desktop Companion. Reavaliar um jogo tradicional somente 
 | Decisão | Por quê |
 |---|---|
 | Godot 4.7.2, GDScript tipado, Compatibility, 30 FPS | Jogo 2D leve, que fica aberto durante o trabalho; tipagem facilita refatorar |
-| Janela sem bordas acima da barra de tarefas, 270 px em 1080p (216 como alternativa) | André testou e preferiu 270: mais espaço para cenário e carro |
+| Janela sem bordas acima da barra de tarefas, 270 px em 1080p (altura única) | André testou e preferiu 270: mais espaço para cenário e carro |
 | Pixel art em 960 x 135 internos, ampliação inteira 2x | Pixels regulares e arte legível |
 | Carro de 224 x 78 | O 48 px inicial de altura era arbitrário; o maior dá espaço ao motorista |
 | Ostra Burocrata: sedã inspirado em um tipo de carro dos anos 80, sem marca original | Evocar a época sem usar nome ou marca |

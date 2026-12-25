@@ -21,6 +21,10 @@ window/size/viewport_width=1920
 window/size/viewport_height=270
 window/size/borderless=true
 
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=true
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

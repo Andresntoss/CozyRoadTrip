@@ -3,7 +3,7 @@ Abra project.godot na Godot 4.7.2. Antes de rodar, na aba Game do editor, desati
 "Embed Game on Next Play"; senão a janela abre dentro do editor.
 
 Atalhos (com a janela em foco): F1 info, F2 sempre visível, F4 velocidade,
-F5 altura 270/216, F6 +1 agrado (teste), Espaço pausa, Esc fecha o painel.
+F6 +1 agrado (teste), Espaço pausa, Esc fecha o painel.
 
 ## Trocar a arte (pasta arte/, mesmo nome de arquivo, PNG transparente)
 - nuvens, montanhas, ruinas, arvores, estrada, grama: hoje 373x160. Outra largura

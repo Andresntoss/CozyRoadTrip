@@ -6,12 +6,10 @@ const Salvamento := preload("res://scripts/salvamento.gd")
 const Inventario := preload("res://scripts/inventario.gd")
 ## Segundos de viagem por agrado. Valor de teste.
 const INTERVALO_AGRADO := 360.0
-const ALTURAS: Array[int] = [135, 108] # internas: 270 e 216 px em 1080p
 const ALTURA_PAINEL := 160
 const VELOCIDADES: Array[float] = [2.0, 3.0, 1.0] # média, bônus, lenta
 
 var _escala := 2
-var _indice_altura := 0
 var _indice_velocidade := 0
 var _mundo: World
 var _inventario: Inventario
@@ -19,6 +17,8 @@ var _coleta := 0.0
 var _texto := Label.new()
 var _secao := "criaturas"
 var _botao_inventario: Button
+var _botao_fixar: Button
+var _botao_fechar_painel: Button
 var _interface := Control.new()
 var _botoes := HBoxContainer.new()
 var _painel := PanelContainer.new()
@@ -33,9 +33,11 @@ func _ready() -> void:
 	_inventario.mudou.connect(_atualizar_textos)
 	_mundo = World.new()
 	add_child(_mundo)
+	# Texto vetorial nítido; o filtro suave vale só para a interface, não para a pixel art.
+	_interface.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_interface)
 	_montar_interface()
-	get_window().always_on_top = true
+	_definir_topo(true)
 	_aplicar_janela()
 	_atualizar_textos()
 	# O progresso parcial também é salvo ao fechar.
@@ -52,9 +54,13 @@ func _montar_interface() -> void:
 	_interface.add_child(_botoes)
 	_botao_inventario = _botao("Inventário", _abrir.bind("inventario"))
 	_botao("Criaturas", _abrir.bind("criaturas"))
-	_botao("Fixar", _alternar_topo)
+	_botao_fixar = _botao("Fixar", _alternar_topo)
 	_botao("_", func() -> void: get_window().mode = Window.MODE_MINIMIZED)
 	_botao("X", func() -> void: get_tree().quit())
+	# Fecha o painel com o mouse; vale para Inventário e Criaturas.
+	_botao_fechar_painel = _botao("X", _alternar_painel)
+	_botao_fechar_painel.reparent(_interface)
+	_botao_fechar_painel.visible = false
 	_info.visible = false
 	_interface.add_child(_info)
 
@@ -95,16 +101,15 @@ func _aplicar_janela() -> void:
 	var tela := DisplayServer.get_primary_screen()
 	var area := DisplayServer.screen_get_usable_rect(tela)
 	_escala = maxi(1, DisplayServer.screen_get_size(tela).y / 540)
-	var cena: int = ALTURAS[_indice_altura]
+	var cena: int = World.ALTURA_CENA
 	var painel := ALTURA_PAINEL if _painel.visible else 0
 	var tamanho := Vector2i(area.size.x, (cena + painel) * _escala)
 	janela.size = tamanho
 	janela.position = Vector2i(area.position.x, area.end.y - tamanho.y)
 
 	_mundo.largura = ceili(float(area.size.x) / _escala)
-	_mundo.altura_visivel = cena
 	_mundo.scale = Vector2(_escala, _escala)
-	_mundo.position.y = (painel + cena - World.ALTURA_CENA) * _escala
+	_mundo.position.y = painel * _escala
 	_mundo.queue_redraw()
 
 	_interface.scale = Vector2(_escala, _escala)
@@ -112,6 +117,9 @@ func _aplicar_janela() -> void:
 	_painel.size = Vector2(_mundo.largura, ALTURA_PAINEL)
 	_botoes.reset_size()
 	_botoes.position = Vector2(_mundo.largura - _botoes.size.x - 4, painel + 4)
+	_botao_fechar_painel.visible = _painel.visible
+	_botao_fechar_painel.reset_size()
+	_botao_fechar_painel.position = Vector2(_mundo.largura - _botao_fechar_painel.size.x - 4, 4)
 	_info.position = Vector2(4, painel + 4)
 
 
@@ -121,7 +129,18 @@ func _alternar_painel() -> void:
 
 
 func _alternar_topo() -> void:
-	get_window().always_on_top = not get_window().always_on_top
+	_definir_topo(not get_window().always_on_top)
+
+
+## Verde: sempre visível. Vermelho: pode ser coberta por outras janelas.
+func _definir_topo(ligado: bool) -> void:
+	get_window().always_on_top = ligado
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = Color("2e7d32") if ligado else Color("c62828")
+	fundo.set_content_margin_all(4)
+	fundo.set_corner_radius_all(3)
+	for estado: String in ["normal", "hover", "pressed"]:
+		_botao_fixar.add_theme_stylebox_override(estado, fundo)
 
 
 func _process(delta: float) -> void:
@@ -132,7 +151,7 @@ func _process(delta: float) -> void:
 			_coleta -= INTERVALO_AGRADO
 			_inventario.adicionar(Inventario.AGRADO)
 	if _info.visible:
-		_info.text = "FPS %d | escala %dx | topo %s" % [
+		_info.text = "FPS %d | escala %dx | Sempre visível: %s" % [
 			Engine.get_frames_per_second(), _escala, "sim" if get_window().always_on_top else "não"]
 
 
@@ -146,9 +165,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F4:
 			_indice_velocidade = (_indice_velocidade + 1) % VELOCIDADES.size()
 			_mundo.multiplicador = VELOCIDADES[_indice_velocidade]
-		KEY_F5:
-			_indice_altura = (_indice_altura + 1) % ALTURAS.size()
-			_aplicar_janela()
 		KEY_F6: _inventario.adicionar(Inventario.AGRADO) # apenas para teste
 		KEY_SPACE: _mundo.pausado = not _mundo.pausado
 		KEY_ESCAPE:

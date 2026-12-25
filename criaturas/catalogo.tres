@@ -1,0 +1,67 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://criaturas/catalogo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+formas = {
+"marecula": {"nome": "Marécula", "linhagem": "marecula", "tipo": "agua", "arquetipo": "Bruiser especial", "base": {"hp": 95, "atk": 35, "def": 70, "sp_atk": 100, "sp_def": 90, "spd": 60}, "golpes": ["01", "02", "03", "04"], "passiva": "reservatorio_vivo", "evolucao": "marevia"},
+"marevia": {"nome": "Marévia", "linhagem": "marecula", "tipo": "agua", "arquetipo": "Bruiser especial", "base": {"hp": 110, "atk": 35, "def": 80, "sp_atk": 110, "sp_def": 105, "spd": 60}, "golpes": ["01", "02", "03", "04"], "passiva": "reservatorio_vivo", "evolucao": ""},
+"cinzeiro": {"nome": "Cinzeiro", "linhagem": "cinzeiro", "tipo": "fogo", "arquetipo": "Atacante físico", "base": {"hp": 70, "atk": 115, "def": 65, "sp_atk": 40, "sp_def": 60, "spd": 100}, "golpes": ["05", "06", "07", "08"], "passiva": "brasa_viva", "evolucao": "brasalha"},
+"brasalha": {"nome": "Brasalha", "linhagem": "cinzeiro", "tipo": "fogo", "arquetipo": "Atacante físico", "base": {"hp": 80, "atk": 130, "def": 70, "sp_atk": 40, "sp_def": 65, "spd": 115}, "golpes": ["05", "06", "07", "08"], "passiva": "brasa_viva", "evolucao": ""},
+"marco_lito": {"nome": "Marco-Lito", "linhagem": "marco_lito", "tipo": "terra", "arquetipo": "Tank físico", "base": {"hp": 115, "atk": 75, "def": 125, "sp_atk": 30, "sp_def": 75, "spd": 30}, "golpes": ["09", "10", "11", "12"], "passiva": "guardiao_da_estrada", "evolucao": "zo_lito"},
+"zo_lito": {"nome": "Zō-Lito", "linhagem": "marco_lito", "tipo": "terra", "arquetipo": "Tank físico", "base": {"hp": 130, "atk": 85, "def": 140, "sp_atk": 30, "sp_def": 85, "spd": 30}, "golpes": ["09", "10", "11", "12"], "passiva": "guardiao_da_estrada", "evolucao": ""},
+"soprino": {"nome": "Soprino", "linhagem": "soprino", "tipo": "ar", "arquetipo": "Controlador", "base": {"hp": 70, "atk": 40, "def": 65, "sp_atk": 80, "sp_def": 70, "spd": 125}, "golpes": ["13", "14", "15", "04"], "passiva": "corrente_favoravel", "evolucao": "ciclora"},
+"ciclora": {"nome": "Ciclora", "linhagem": "soprino", "tipo": "ar", "arquetipo": "Controlador", "base": {"hp": 80, "atk": 40, "def": 70, "sp_atk": 95, "sp_def": 75, "spd": 140}, "golpes": ["13", "14", "15", "04"], "passiva": "corrente_favoravel", "evolucao": ""},
+"musgato": {"nome": "Musgato", "linhagem": "musgato", "tipo": "natureza", "arquetipo": "Suporte", "base": {"hp": 100, "atk": 30, "def": 80, "sp_atk": 75, "sp_def": 90, "spd": 75}, "golpes": ["16", "17", "18", "03"], "passiva": "rede_micelial", "evolucao": "micelino"},
+"micelino": {"nome": "Micelino", "linhagem": "musgato", "tipo": "natureza", "arquetipo": "Suporte", "base": {"hp": 110, "atk": 35, "def": 85, "sp_atk": 85, "sp_def": 100, "spd": 85}, "golpes": ["16", "17", "18", "03"], "passiva": "rede_micelial", "evolucao": ""},
+"ferruxo": {"nome": "Ferruxo", "linhagem": "ferruxo", "tipo": "artificial", "arquetipo": "Tank especial", "base": {"hp": 110, "atk": 65, "def": 80, "sp_atk": 35, "sp_def": 120, "spd": 40}, "golpes": ["19", "20", "11", "21"], "passiva": "blindagem_isolante", "evolucao": "montarco"},
+"montarco": {"nome": "Montarço", "linhagem": "ferruxo", "tipo": "artificial", "arquetipo": "Tank especial", "base": {"hp": 125, "atk": 75, "def": 90, "sp_atk": 35, "sp_def": 135, "spd": 40}, "golpes": ["19", "20", "11", "21"], "passiva": "blindagem_isolante", "evolucao": ""},
+"farolento": {"nome": "Farolento", "linhagem": "farolento", "tipo": "espirito", "arquetipo": "Atacante misto", "base": {"hp": 75, "atk": 95, "def": 60, "sp_atk": 95, "sp_def": 60, "spd": 65}, "golpes": ["22", "23", "07", "24"], "passiva": "chama_errante", "evolucao": "fuliastro"},
+"fuliastro": {"nome": "Fuliastro", "linhagem": "farolento", "tipo": "espirito", "arquetipo": "Atacante misto", "base": {"hp": 85, "atk": 105, "def": 65, "sp_atk": 105, "sp_def": 65, "spd": 75}, "golpes": ["22", "23", "07", "24"], "passiva": "chama_errante", "evolucao": ""}
+}
+golpes = {
+"01": {"nome": "Jato de Maré", "tipo": "agua", "categoria": "especial", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto."},
+"02": {"nome": "Ressaca", "tipo": "agua", "categoria": "especial", "poder": 90, "alvo": "inimigo", "descricao": "Após atacar, perde 1 estágio de SP.DEF."},
+"03": {"nome": "Névoa Morna", "tipo": "agua", "categoria": "status", "poder": 0, "alvo": "aliado", "descricao": "Remove o status individual do parceiro."},
+"04": {"nome": "Brisa Fria", "tipo": "ar", "categoria": "especial", "poder": 40, "alvo": "inimigo", "descricao": "Reduz SPD em 1 estágio."},
+"05": {"nome": "Bicada em Brasa", "tipo": "fogo", "categoria": "fisico", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto."},
+"06": {"nome": "Mergulho Ardente", "tipo": "fogo", "categoria": "fisico", "poder": 100, "alvo": "inimigo", "descricao": "Sofre recuo de 25% do dano real.", "recuo": 0.25},
+"07": {"nome": "Impacto", "tipo": "sem_tipo", "categoria": "fisico", "poder": 50, "alvo": "inimigo", "descricao": "Dano neutro, sem STAB."},
+"08": {"nome": "Pó de Carvão", "tipo": "fogo", "categoria": "status", "poder": 0, "alvo": "inimigo", "descricao": "Aplica queimadura."},
+"09": {"nome": "Pedra de Marco", "tipo": "terra", "categoria": "fisico", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto."},
+"10": {"nome": "Abalo", "tipo": "terra", "categoria": "fisico", "poder": 40, "alvo": "inimigo", "descricao": "Reduz ATK em 1 estágio."},
+"11": {"nome": "Provocar", "tipo": "sem_tipo", "categoria": "status", "poder": 0, "alvo": "inimigo", "descricao": "Força o alvo a atacar o usuário ou sair. Ver regras de combate."},
+"12": {"nome": "Assentar", "tipo": "terra", "categoria": "status", "poder": 0, "alvo": "usuario", "descricao": "Aumenta DEF em 2 estágios e reduz SPD em 1."},
+"13": {"nome": "Rajada", "tipo": "ar", "categoria": "especial", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto."},
+"14": {"nome": "Ar Estático", "tipo": "ar", "categoria": "status", "poder": 0, "alvo": "inimigo", "descricao": "Aplica paralisia."},
+"15": {"nome": "Vento de Cauda", "tipo": "ar", "categoria": "status", "poder": 0, "alvo": "aliado", "descricao": "Aumenta SPD em 2 estágios."},
+"16": {"nome": "Semente Pulsante", "tipo": "natureza", "categoria": "especial", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto."},
+"17": {"nome": "Esporos Roxos", "tipo": "natureza", "categoria": "status", "poder": 0, "alvo": "inimigo", "descricao": "Aplica envenenamento."},
+"18": {"nome": "Seiva Partilhada", "tipo": "natureza", "categoria": "status", "poder": 0, "alvo": "aliado", "descricao": "Transfere até 20% do HP máximo do usuário. Limite pela vida que falta ao alvo e deixe ao menos 1 HP no usuário.", "transferencia": 0.2},
+"19": {"nome": "Mordida de Chapa", "tipo": "artificial", "categoria": "fisico", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto."},
+"20": {"nome": "Placa Isolante", "tipo": "artificial", "categoria": "status", "poder": 0, "alvo": "aliado", "descricao": "Aumenta SP.DEF em 2 estágios."},
+"21": {"nome": "Cabo de Resgate", "tipo": "artificial", "categoria": "fisico", "poder": 40, "alvo": "inimigo", "descricao": "Reduz SP.ATK em 1 estágio."},
+"22": {"nome": "Corrente de Ferro", "tipo": "espirito", "categoria": "fisico", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto."},
+"23": {"nome": "Fogo-Fátuo", "tipo": "espirito", "categoria": "especial", "poder": 60, "alvo": "inimigo", "descricao": "Dano direto espectral."},
+"24": {"nome": "Luz de Vigília", "tipo": "espirito", "categoria": "status", "poder": 0, "alvo": "inimigo", "descricao": "Aplica sonolência."},
+"25": {"nome": "Desespero", "tipo": "sem_tipo", "categoria": "fisico", "poder": 30, "alvo": "provocador", "descricao": "Emergencial. Sofre recuo igual ao HP que retirou do alvo.", "recuo": 1.0}
+}
+passivas = {
+"reservatorio_vivo": {"nome": "Reservatório Vivo", "frente": "Recupera 20% do dano direto que causa.", "atras": "Cura o aliado em 15% do dano direto que causa."},
+"brasa_viva": {"nome": "Brasa Viva", "frente": "Com até 50% do HP, causa 30% mais dano direto.", "atras": "Recebe +2 estágios de crítico (30% no perfil inicial)."},
+"guardiao_da_estrada": {"nome": "Guardião da Estrada", "frente": "Recebe 20% menos dano físico direto.", "atras": "O aliado recebe 15% menos dano físico direto."},
+"corrente_favoravel": {"nome": "Corrente Favorável", "frente": "Imune a reduções de SPD.", "atras": "Aumenta a SPD do aliado em 10%."},
+"rede_micelial": {"nome": "Rede Micelial", "frente": "Ao sofrer dano direto, tem 20% de chance de paralisar o atacante, uma vez por ação.", "atras": "Ao fim da rodada, cura 5% do HP máximo do aliado."},
+"blindagem_isolante": {"nome": "Blindagem Isolante", "frente": "Recebe 20% menos dano especial direto.", "atras": "O aliado recebe 15% menos dano especial direto."},
+"chama_errante": {"nome": "Chama Errante", "frente": "Causa 20% mais dano físico direto.", "atras": "Causa 20% mais dano especial direto."}
+}
+tipos = {
+"agua": {"agua": 0, "fogo": 1, "terra": 1, "ar": 0, "natureza": -1, "artificial": 0, "espirito": -1},
+"fogo": {"agua": -1, "fogo": 0, "terra": -1, "ar": 0, "natureza": 1, "artificial": 1, "espirito": 0},
+"terra": {"agua": -1, "fogo": 1, "terra": 0, "ar": -1, "natureza": 0, "artificial": 0, "espirito": 1},
+"ar": {"agua": 0, "fogo": 0, "terra": 1, "ar": 0, "natureza": 1, "artificial": -1, "espirito": -1},
+"natureza": {"agua": 1, "fogo": -1, "terra": 0, "ar": -1, "natureza": 0, "artificial": 1, "espirito": 0},
+"artificial": {"agua": 0, "fogo": -1, "terra": 0, "ar": 1, "natureza": -1, "artificial": 0, "espirito": 1},
+"espirito": {"agua": 1, "fogo": 0, "terra": -1, "ar": 1, "natureza": 0, "artificial": -1, "espirito": 0}
+}
