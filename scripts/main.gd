@@ -1,6 +1,10 @@
 extends Node2D
 ## Janela, atalhos e interface.
 
+const Duelo := preload("res://batalha/duelo_debug.gd")
+var _duelo: Duelo
+var _pausa_anterior: bool
+
 const World := preload("res://scripts/world.gd")
 const Salvamento := preload("res://scripts/salvamento.gd")
 const Inventario := preload("res://scripts/inventario.gd")
@@ -159,6 +163,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var tecla := event as InputEventKey
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
+	if tecla.keycode == KEY_F5 or (_duelo != null and tecla.keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		_alternar_duelo()
+		return
+	if _duelo != null:
+		return
 	match tecla.keycode:
 		KEY_F1: _info.visible = not _info.visible
 		KEY_F2: _alternar_topo()
@@ -170,3 +180,29 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ESCAPE:
 			if _painel.visible:
 				_alternar_painel()
+
+
+func _alternar_duelo() -> void:
+	if _duelo != null:
+		_duelo.hide()
+		_duelo.queue_free()
+		_duelo = null
+		_mundo.pausado = _pausa_anterior
+		_interface.show()
+		_mundo.show()
+		_aplicar_janela()
+		return
+	_pausa_anterior = _mundo.pausado
+	_mundo.pausado = true
+	_mundo.hide()
+	_interface.hide()
+	_painel.hide()
+	var area := DisplayServer.screen_get_usable_rect(DisplayServer.get_primary_screen())
+	var largura := maxi(1, area.size.x)
+	var altura := mini(area.size.y, ceili(Duelo.ALTURA * minf(1.35, largura / Duelo.LARGURA)))
+	if altura > 0:
+		get_window().size = Vector2i(largura, altura)
+		get_window().position = Vector2i(area.position.x, area.end.y - altura)
+	_duelo = Duelo.new()
+	_duelo.sair.connect(_alternar_duelo)
+	add_child(_duelo)

@@ -1,0 +1,92 @@
+extends SceneTree
+const Main = preload("res://scripts/main.gd")
+var cena: Main
+var erros := 0
+
+func _initialize() -> void:
+	_teste.call_deferred()
+
+func _tecla(codigo: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = codigo
+	ev.pressed = true
+	root.push_input(ev)
+	ev = ev.duplicate()
+	ev.pressed = false
+	root.push_input(ev)
+
+func _clicar(txt: String) -> bool:
+	for n in cena._duelo._tela.get_children():
+		if n is Button and (n.text == txt or (txt != "" and n.text.begins_with(txt))) and not n.disabled:
+			var centro: Vector2 = n.get_global_rect().get_center()
+			for pressionado: bool in [true,false]:
+				var mouse := InputEventMouseButton.new()
+				mouse.button_index = MOUSE_BUTTON_LEFT
+				mouse.position = centro
+				mouse.pressed = pressionado
+				root.push_input(mouse, true)
+			return true
+	push_error("Botão ausente: " + txt)
+	erros += 1
+	return false
+
+func _verificar(ok: bool, caso: String) -> void:
+	if not ok:
+		push_error(caso)
+		erros += 1
+
+func _teste() -> void:
+	cena = Main.new()
+	root.add_child(cena)
+	for ligacao: Dictionary in cena.tree_exiting.get_connections():
+		cena.tree_exiting.disconnect(ligacao.callable)
+	if DisplayServer.get_name() == "headless":
+		root.size = Vector2i(1360, 558)
+	await process_frame
+	_tecla(KEY_F5)
+	await process_frame
+	if cena._duelo == null:
+		quit(1)
+		return
+	var d := cena._duelo
+	_verificar(cena._mundo.pausado and not cena._mundo.visible, "viagem")
+	print("arena ", d.size, " viewport ", root.size)
+	_verificar(d.size.x > 0 and d._tela.scale.x > 0, "dimensão")
+	_clicar("Rajada")
+	_verificar(d._selecionado == "13","seleção")
+	_clicar("")
+	_verificar(d.motor.vez() == 3,"lado B")
+	_clicar("Trocar")
+	_clicar("Retaguarda")
+	_verificar(d.motor.vez() == 1,"lado A")
+	_clicar("Inverter")
+	_clicar("Provocar")
+	_clicar("")
+	_verificar(d.motor.rodada == 2,"rodada")
+	_clicar("Sortear")
+	_verificar(d.motor.rodada == 1,"sorteio")
+	_clicar("Fugir")
+	_verificar(cena._duelo == null and cena._mundo.visible and not cena._mundo.pausado,"fuga")
+	cena._mundo.pausado = true
+	_tecla(KEY_F5)
+	d = cena._duelo
+	for passo in range(180):
+		if d.motor.resultado != "":
+			break
+		var a: Array = d.motor.acoes()[0]
+		if a[0] == "entrar":
+			_clicar("Vanguarda")
+		else:
+			_clicar(d.motor.calculo.dados.golpes[a[0]].nome)
+			if d._selecionado != "":
+				_clicar("")
+		await process_frame
+	_verificar(d.motor.resultado != "", "fim")
+	_clicar("Revanche")
+	_tecla(KEY_ESCAPE)
+	_verificar(cena._duelo == null and cena._mundo.pausado, "restaurar pausa")
+	_tecla(KEY_F5)
+	_tecla(KEY_F5)
+	_verificar(cena._duelo == null, "F5 fecha")
+	print("Duelo manual • %d falhas" % erros)
+	quit(1 if erros else 0)

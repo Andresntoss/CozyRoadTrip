@@ -56,3 +56,11 @@ Cada partida usa um núcleo novo. Em vez de uma string, cada integrante pode rec
 ```sh
 godot --headless --path . --script res://batalha/testes_motor.gd
 ```
+
+## F5 • teste manual na cena principal
+
+Com a janela do jogo em foco, F5 abre um duelo local. Você controla as duas equipes. Se houver dois alvos, selecione um golpe e clique na carta dourada. Repita o clique no golpe para cancelar. Com alvo único, a ação é imediata. Trocar permite escolher a posição de entrada. Inverter gasta a ação do integrante atual.
+
+Sortear equipes reinicia o duelo com seis das sete formas básicas. Revanche repete a composição inicial e a semente. Fugir, Esc ou F5 voltam ao carro e restauram a pausa anterior. O teste não concede recompensas nem consome itens.
+
+Para verificar a interface após a importação do projeto, rode `godot --headless --path . --script res://batalha/testes_duelo.gd`.
