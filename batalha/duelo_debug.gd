@@ -69,6 +69,10 @@ func _ajustar() -> void:
 	_tela.scale = Vector2.ONE * zoom
 	_tela.position = (size - Vector2(LARGURA, ALTURA) * zoom) * 0.5
 
+func definir_equipe(ids: Array) -> void:
+	var restantes := _elenco.filter(func(id: String) -> bool: return id not in ids)
+	_elenco = ids + restantes
+
 func _novo(sortear: bool) -> void:
 	if sortear:
 		_elenco.shuffle()

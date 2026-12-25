@@ -19,6 +19,7 @@ var _mundo: World
 var _inventario: Inventario
 var _coleta := 0.0
 var _texto := Label.new()
+var _colecao := preload("res://criaturas/colecao.gd").new()
 var _secao := "criaturas"
 var _botao_inventario: Button
 var _botao_fixar: Button
@@ -53,6 +54,7 @@ func _ready() -> void:
 func _montar_interface() -> void:
 	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_painel.add_child(_texto)
+	_painel.add_child(_colecao)
 	_painel.visible = false
 	_interface.add_child(_painel)
 	_interface.add_child(_botoes)
@@ -93,9 +95,9 @@ func _atualizar_textos() -> void:
 	# O botão muda de largura; reposiciona só os botões, sem mexer na janela.
 	_botoes.reset_size()
 	_botoes.position.x = _mundo.largura - _botoes.size.x - 4
-	if _secao == "criaturas":
-		_texto.text = "Criaturas: nenhuma ainda."
-	else:
+	_colecao.visible = _secao == "criaturas"
+	_texto.visible = not _colecao.visible
+	if _texto.visible:
 		_texto.text = "%s: %d" % [Inventario.NOMES[Inventario.AGRADO], total]
 
 
@@ -204,5 +206,6 @@ func _alternar_duelo() -> void:
 		get_window().size = Vector2i(largura, altura)
 		get_window().position = Vector2i(area.position.x, area.end.y - altura)
 	_duelo = Duelo.new()
+	_duelo.definir_equipe(_colecao.escalacao())
 	_duelo.sair.connect(_alternar_duelo)
 	add_child(_duelo)
