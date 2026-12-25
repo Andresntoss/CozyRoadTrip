@@ -3,7 +3,7 @@ extends Control
 const DADOS = preload("res://criaturas/catalogo.tres")
 const TIPOS := {"agua":"Água", "espirito":"Espírito"}
 const POS := ["1  Vanguarda", "2  Retaguarda", "3  Reserva"]
-const LISTA := ["musgato","soprino","farolento","musgato","marecula","cinzeiro","ferruxo","marco_lito"]
+var lista := ["musgato","soprino","farolento","musgato","marecula","cinzeiro","ferruxo","marco_lito"]
 var equipe := [1,0,4]
 var escolhido := 2
 var inicio := 0
@@ -16,10 +16,18 @@ var _aviso: Label
 var _acima: Button
 var _abaixo: Button
 
+func adicionar(especie: String) -> void:
+	if not DADOS.formas.has(especie):
+		return
+	lista.append(especie)
+	if is_node_ready():
+		escolhido = lista.size()-1
+		_rolar(lista.size())
+
 func escalacao() -> Array:
 	var ids := []
 	for i: int in equipe:
-		ids.append(LISTA[i])
+		ids.append(lista[i])
 	return ids
 
 func _ready() -> void:
@@ -80,7 +88,7 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 func _rolar(delta: int) -> void:
-	inicio = clampi(inicio+delta,0,LISTA.size()-_linhas.size())
+	inicio = clampi(inicio+delta,0,lista.size()-_linhas.size())
 	_atualizar()
 
 func _selecionar(linha: int) -> void:
@@ -93,7 +101,7 @@ func _atribuir(pos: int) -> void:
 		equipe[anterior] = equipe[pos]
 	else:
 		for k in range(3):
-			if k != pos and DADOS.formas[LISTA[equipe[k]]].linhagem == DADOS.formas[LISTA[escolhido]].linhagem:
+			if k != pos and DADOS.formas[lista[equipe[k]]].linhagem == DADOS.formas[lista[escolhido]].linhagem:
 				_aviso.text = "Essa linhagem já ocupa a posição %d. Substitua esse integrante." % (k+1)
 				return
 	equipe[pos] = escolhido
@@ -101,14 +109,14 @@ func _atribuir(pos: int) -> void:
 
 func _atualizar() -> void:
 	_acima.disabled = inicio == 0
-	_abaixo.disabled = inicio+_linhas.size() >= LISTA.size()
+	_abaixo.disabled = inicio+_linhas.size() >= lista.size()
 	for k in range(_linhas.size()):
 		var i := inicio+k
 		var pos := equipe.find(i)
 		var prefixo := "%d#     " % (pos+1) if pos >= 0 else "          "
-		_linhas[k].text = prefixo + DADOS.formas[LISTA[i]].nome
+		_linhas[k].text = prefixo + DADOS.formas[lista[i]].nome
 		_linhas[k].tooltip_text = "Indivíduo %02d" % (i+1)
-	var f: Dictionary = DADOS.formas[LISTA[escolhido]]
+	var f: Dictionary = DADOS.formas[lista[escolhido]]
 	var p: Dictionary = DADOS.passivas[f.passiva]
 	_ficha.text = "%s | %s | %s | %s" % [f.nome,TIPOS.get(f.tipo,f.tipo.capitalize()),f.arquetipo,p.nome]
 	_ficha.tooltip_text = "Vanguarda — %s\nRetaguarda — %s" % [p.frente,p.atras]
@@ -124,6 +132,6 @@ func _atualizar() -> void:
 	_golpes.tooltip_text = "\n".join(descricoes)
 	for k in range(3):
 		_posicoes[k].disabled = equipe[k] == escolhido
-		_posicoes[k].tooltip_text = DADOS.formas[LISTA[equipe[k]]].nome
+		_posicoes[k].tooltip_text = DADOS.formas[lista[equipe[k]]].nome
 	_aviso.text = "Escolha a posição de %s. A equipe vale para o próximo duelo (F5)." % f.nome
 	queue_redraw()

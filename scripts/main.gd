@@ -8,8 +8,10 @@ var _pausa_anterior: bool
 const World := preload("res://scripts/world.gd")
 const Salvamento := preload("res://scripts/salvamento.gd")
 const Inventario := preload("res://scripts/inventario.gd")
-## Segundos de viagem por agrado. Valor de teste.
+const Recrutamento := preload("res://scripts/recrutamento.gd")
+## Segundos de viagem. Valores de teste.
 const INTERVALO_AGRADO := 360.0
+const INTERVALO_ENCONTRO := 2400.0
 const ALTURA_PAINEL := 160
 const VELOCIDADES: Array[float] = [2.0, 3.0, 1.0] # média, bônus, lenta
 
@@ -18,8 +20,14 @@ var _indice_velocidade := 0
 var _mundo: World
 var _inventario: Inventario
 var _coleta := 0.0
-var _texto := Label.new()
+var _recrutamento: Recrutamento
+var _espera := 0.0
+var _resultado := ""
 var _colecao := preload("res://criaturas/colecao.gd").new()
+var _coluna := VBoxContainer.new()
+var _ofertas := HBoxContainer.new()
+var _botao_encontro: Button
+var _texto := Label.new()
 var _secao := "criaturas"
 var _botao_inventario: Button
 var _botao_fixar: Button
@@ -35,12 +43,16 @@ func _ready() -> void:
 	salvamento.carregar()
 	_inventario = Inventario.new(salvamento)
 	_coleta = float(salvamento.dados.get("coleta", 0.0))
+	_recrutamento = Recrutamento.new(salvamento, _inventario)
+	_espera = float(salvamento.dados.get("espera_encontro", 0.0))
 	_inventario.mudou.connect(_atualizar_textos)
 	_mundo = World.new()
 	add_child(_mundo)
 	# Texto vetorial nítido; o filtro suave vale só para a interface, não para a pixel art.
 	_interface.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_interface)
+	for c: Dictionary in _recrutamento.colecao():
+		_colecao.adicionar(c.especie)
 	_montar_interface()
 	_definir_topo(true)
 	_aplicar_janela()
@@ -48,16 +60,26 @@ func _ready() -> void:
 	# O progresso parcial também é salvo ao fechar.
 	tree_exiting.connect(func() -> void:
 		salvamento.dados["coleta"] = _coleta
+		salvamento.dados["espera_encontro"] = _espera
 		salvamento.gravar())
 
 
 func _montar_interface() -> void:
 	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_painel.add_child(_texto)
+	var rolagem := ScrollContainer.new()
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_texto.add_theme_font_size_override("font_size", 10)
+	_ofertas.alignment = BoxContainer.ALIGNMENT_CENTER
+	rolagem.add_child(_texto)
+	_coluna.add_child(rolagem)
+	_coluna.add_child(_ofertas)
+	_painel.add_child(_coluna)
 	_painel.add_child(_colecao)
 	_painel.visible = false
 	_interface.add_child(_painel)
 	_interface.add_child(_botoes)
+	_botao_encontro = _botao("Encontro", _abrir.bind("encontro"))
 	_botao_inventario = _botao("Inventário", _abrir.bind("inventario"))
 	_botao("Criaturas", _abrir.bind("criaturas"))
 	_botao_fixar = _botao("Fixar", _alternar_topo)
@@ -84,6 +106,7 @@ func _botao(rotulo: String, acao: Callable) -> Button:
 func _abrir(secao: String) -> void:
 	var mesma := _painel.visible and _secao == secao
 	_secao = secao
+	_resultado = ""
 	_atualizar_textos()
 	if mesma or not _painel.visible:
 		_alternar_painel()
@@ -92,13 +115,41 @@ func _abrir(secao: String) -> void:
 func _atualizar_textos() -> void:
 	var total := _inventario.quantidade(Inventario.AGRADO)
 	_botao_inventario.text = "Inventário (%d)" % total
-	# O botão muda de largura; reposiciona só os botões, sem mexer na janela.
+	var pendentes := _recrutamento.encontros()
+	_botao_encontro.visible = not pendentes.is_empty()
+	_botao_encontro.text = "Encontro! (%d)" % pendentes.size()
+	# Os botões mudam de largura; reposiciona só eles, sem mexer na janela.
 	_botoes.reset_size()
 	_botoes.position.x = _mundo.largura - _botoes.size.x - 4
+	for antigo: Node in _ofertas.get_children():
+		_ofertas.remove_child(antigo)
+		antigo.queue_free()
 	_colecao.visible = _secao == "criaturas"
-	_texto.visible = not _colecao.visible
-	if _texto.visible:
-		_texto.text = "%s: %d" % [Inventario.NOMES[Inventario.AGRADO], total]
+	_coluna.visible = not _colecao.visible
+	match _secao:
+		"inventario":
+			_texto.text = "%s: %d" % [Inventario.NOMES[Inventario.AGRADO], total]
+		"encontro":
+			_texto.text = "%s\nAgrados: %d" % [_resultado if _resultado else "Quem você quer chamar?", total]
+			for i: int in pendentes.size():
+				var b := Button.new()
+				b.text = "Oferecer agrado a %s" % _recrutamento.nome(pendentes[i])
+				b.focus_mode = Control.FOCUS_NONE
+				b.disabled = total < 1
+				b.add_theme_font_size_override("font_size", 10)
+				b.pressed.connect(_oferecer.bind(i))
+				_ofertas.add_child(b)
+
+
+func _oferecer(indice: int) -> void:
+	if _inventario.quantidade(Inventario.AGRADO) < 1 or indice >= _recrutamento.encontros().size():
+		return
+	var nome := _recrutamento.nome(_recrutamento.encontros()[indice])
+	var capturou := _recrutamento.oferecer(indice)
+	if capturou:
+		_colecao.adicionar(_recrutamento.colecao().back().especie)
+	_resultado = "%s entrou para a coleção." % nome if capturou else "%s ainda está desconfiado." % nome
+	_atualizar_textos()
 
 
 ## A base da janela fica presa no topo da barra de tarefas; o painel cresce para cima.
@@ -156,6 +207,10 @@ func _process(delta: float) -> void:
 		if _coleta >= INTERVALO_AGRADO:
 			_coleta -= INTERVALO_AGRADO
 			_inventario.adicionar(Inventario.AGRADO)
+		_espera += delta
+		if _espera >= INTERVALO_ENCONTRO:
+			_espera = 0.0
+			_encontrar()
 	if _info.visible:
 		_info.text = "FPS %d | escala %dx | Sempre visível: %s" % [
 			Engine.get_frames_per_second(), _escala, "sim" if get_window().always_on_top else "não"]
@@ -178,10 +233,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_indice_velocidade = (_indice_velocidade + 1) % VELOCIDADES.size()
 			_mundo.multiplicador = VELOCIDADES[_indice_velocidade]
 		KEY_F6: _inventario.adicionar(Inventario.AGRADO) # apenas para teste
+		KEY_F7:
+			if _recrutamento.encontros().size() >= Recrutamento.LIMITE:
+				_secao = "encontro"
+				_resultado = "Reserva cheia. Recrute uma criatura para liberar espaço."
+				_atualizar_textos()
+				if not _painel.visible:
+					_alternar_painel()
+			else:
+				_resultado = ""
+				_encontrar()
 		KEY_SPACE: _mundo.pausado = not _mundo.pausado
 		KEY_ESCAPE:
 			if _painel.visible:
 				_alternar_painel()
+
+
+func _encontrar() -> void:
+	if _recrutamento.encontrar():
+		_atualizar_textos()
 
 
 func _alternar_duelo() -> void:
