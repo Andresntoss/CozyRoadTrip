@@ -1,4 +1,4 @@
-# Monster Taming 0.0.1
+# Monster Taming 0.0.2
 
 Módulo isolado em GDScript. Na raiz que contém project.godot, execute com o binário da Godot disponível no PATH.
 
@@ -29,4 +29,30 @@ O exemplo prevê 55 de dano. Passe false no último argumento para sortear crít
 - Treino segue a revisão posterior ao bestiário. Mesma linhagem rende 5 EVs, mesmo tipo em outra linhagem rende 3 e outro tipo rende 2. pontos calcula a oferta sem consumir criaturas. ficha valida os limites e retorna um dicionário vazio para distribuição inválida.
 - A imunidade de Soprino na frente suspende a perda de velocidade da paralisia sem remover o status. O teste de 3 EVs usa uma cópia sintética do catálogo.
 
-Esta versão calcula valores e inclui os dados das habilidades. A resolução de turnos, o consumo de duplicatas, os gatilhos de status e cura ao fim da rodada, IA e interface pertencem às próximas etapas. Nenhuma simulação de vitória foi realizada.
+## Duelo 2+1
+
+```gdscript
+const Motor = preload("res://batalha/motor.gd")
+
+func iniciar_duelo() -> Motor:
+    var duelo := Motor.new(Calculo.new(123))
+    var a := ["soprino", "musgato", "marecula"]
+    var b := ["cinzeiro", "ferruxo", "farolento"]
+    if not duelo.iniciar(a, b):
+        return null
+    duelo.agir(["13", 3]) # Soprino usa Rajada contra Cinzeiro
+    return duelo
+```
+
+Cada partida usa um núcleo novo. Em vez de uma string, cada integrante pode receber um dicionário com id, iv e ev. A posição inicial segue a ordem do array. Cada equipe exige três linhagens distintas.
+
+- Os índices 0–2 identificam os indivíduos de A e 3–5 os de B durante toda a partida. Cada time em times lista os índices na ordem frente, atrás e reserva. HP zero marca uma vaga vazia até a reposição.
+- Consulte visao(0) para A ou visao(1) para B. A visão contém cópias, oculta integrantes ainda desconhecidos e mostra comandos somente ao lado da vez. Eventos completos são para diagnóstico interno.
+- Passe a agir um comando de acoes(). Golpes usam [ID, indivíduo]. Inverter usa o índice do aliado. Trocar e entrar usam a posição de destino (0 frente ou 1 atrás). Uma entrada obrigatória aguarda a escolha sem gastar ação. Comandos inválidos retornam false.
+- Resultado vazio indica duelo ativo. Valores finais são a, b ou empate. O empate conta como derrota para ambos. A interface pode controlar o intervalo entre comandos sem mudar a resolução.
+- Se não restar oponente em campo, o motor encerra as ações da rodada e aplica os efeitos finais antes das reposições. O custo de Seiva Partilhada é considerado perda de HP para despertar. Provocar aceita golpes ofensivos e permite troca. O catálogo atual contém somente golpes de alvo único sem carregamento.
+- Os testes de controle aleatório usam 300 sementes e repetem cada partida. O teto de segurança só denuncia impasses. IA estratégica, interface, persistência e integração da viagem ficam fora deste módulo.
+
+```sh
+godot --headless --path . --script res://batalha/testes_motor.gd
+```

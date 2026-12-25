@@ -51,7 +51,10 @@ func atributo(f: Dictionary, chave: String, parceiro: Dictionary = {}) -> float:
 	var base: float = f.atributos[chave]
 	if chave == "hp":
 		return base
-	var grau := clampi(f.estagios.get(chave, 0), -cfg.limite, cfg.limite)
+	var bruto: int = f.estagios.get(chave, 0)
+	if chave == "def" and f.status == "sonolencia":
+		bruto -= int(f.get("sono", 0))
+	var grau := clampi(bruto, -cfg.limite, cfg.limite)
 	if chave == "spd":
 		var imune: bool = f.frente and f.passiva == "corrente_favoravel"
 		if imune:
