@@ -1,7 +1,7 @@
 extends Control
 const Jornada = preload("res://criaturas/jornada.gd")
 const CAT = Jornada.CAT
-const ABAS := ["Ficha","Organizar","Equipe","Treino","Bestiário"]
+const ABAS := ["Ficha","Organizar","Equipe","Treino","Bestiário","Tipos"]
 const TIPOS := {"agua":"Água","espirito":"Espírito"}
 var j: Jornada
 var atual := "base2"
@@ -191,7 +191,10 @@ func atualizar() -> void:
 	if secao == "diario":
 		diario()
 		return
-	listar()
+	var guia := secao == "criaturas" and (aba == 5 or (aba == 4 and detalhe != ""))
+	busca.visible = not guia
+	if not guia:
+		listar()
 	if secao == "viagem":
 		rot("VIAGEM    /    Expedições e afinidade",3).modulate = Color("77eddb")
 		viagem(j.pets[atual])
@@ -199,7 +202,7 @@ func atualizar() -> void:
 			rot(aviso,136).modulate = Color("ffcf83")
 		return
 	for i in ABAS.size():
-		bot(ABAS[i],236+i*137,3,133,abrir.bind(i),aba == i)
+		bot(ABAS[i],236+i*114,3,110,abrir.bind(i),aba == i)
 	var p: Dictionary = j.pets[atual]
 	if confirmar:
 		rot(confirmar,45)
@@ -211,7 +214,12 @@ func atualizar() -> void:
 		1: organizar(p)
 		2: times(p)
 		3: treino(p)
-		4: dex()
+		4:
+			if detalhe:
+				detalhes()
+			else:
+				dex()
+		5: tabela_tipos()
 	if aviso:
 		rot(aviso,136).modulate = Color("ffcf83")
 
@@ -354,14 +362,67 @@ func enviar() -> void:
 	j.save.gravar()
 	mostrar("Expedição iniciada.")
 
+func elemento(id: String) -> String:
+	return TIPOS.get(id,"Sem tipo" if id=="sem_tipo" else id.capitalize())
+
+func linha(txt: String,x: int,y: int,w: int,cor := Color.WHITE) -> Label:
+	var l := rot(txt,y,x,w)
+	l.size.y = 16
+	l.modulate = cor
+	return l
+
+func detalhes() -> void:
+	var f: Dictionary = CAT.formas[detalhe]
+	var passiva: Dictionary = CAT.passivas[f.passiva]
+	var destaque := Color("77eddb")
+	bot("‹ Voltar",6,3,75,abrir.bind(4))
+	linha(f.nome+" • "+elemento(f.tipo),89,5,143,destaque)
+	linha(f.arquetipo+" • "+j.d.dex[detalhe],9,28,319)
+	linha("   ".join(Jornada.ATR.map(func(a): return a.to_upper()+" "+str(f.base[a]))),9,44,319)
+	linha("Passiva • "+passiva.nome,9,62,319,Color("ffda85"))
+	for k in 2:
+		var texto: String = "Vanguarda • "+passiva.frente if k==0 else "Retaguarda • "+passiva.atras
+		var l := linha(texto,9,80+38*k,319)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size.y = 36
+		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	for k in f.golpes.size():
+		var g: Dictionary = CAT.golpes[f.golpes[k]]
+		var categoria: String = "Físico" if g.categoria=="fisico" else g.categoria.capitalize()
+		var poder := "   •   Poder %d" % g.poder if g.poder else ""
+		var alvo: String = "Usuário" if g.alvo=="usuario" else g.alvo.capitalize()
+		linha("%s   •   %s   •   %s%s   •   Alvo: %s" % [g.nome,elemento(g.tipo),categoria,poder,alvo],342,26+k*33,602,destaque)
+		linha(g.descricao,342,41+k*33,602)
+
+func tabela_tipos() -> void:
+	var forte := Color("77edbb")
+	var fraco := Color("ffab90")
+	var neutro := Color("bccbd6")
+	linha("Efetividade dos golpes",11,5,210,Color("ffda85"))
+	linha("Linha • tipo do golpe",11,30,210)
+	linha("Coluna • tipo do alvo",11,47,210)
+	linha("Vantagem • "+str(j.calc.cfg.fraqueza).replace(".",",")+"×",11,71,210,forte)
+	linha("Desvantagem • "+str(j.calc.cfg.resistencia).replace(".",",")+"×",11,88,210,fraco)
+	linha("Neutro • 1×",11,105,210,neutro)
+	linha("Golpes sem tipo são neutros.",11,132,220)
+	var tipos := CAT.tipos.keys()
+	linha("Golpe  /  Alvo",236,27,95)
+	for i in tipos.size():
+		var ataque: String = tipos[i]
+		var y := 43+i*16
+		linha(elemento(ataque),236,y,93)
+		var titulo := linha(elemento(ataque),330+i*87,27,85)
+		titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		for k in tipos.size():
+			var alvo: String = tipos[k]
+			var fator := j.calc.efetividade(ataque,alvo)
+			var valor := str(fator).replace(".",",")+"×"
+			var cor := forte if fator>1 else (fraco if fator<1 else neutro)
+			var celula := linha(valor,330+k*87,y,85,cor)
+			celula.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			celula.tooltip_text = "%s contra %s • %s" % [elemento(ataque),elemento(alvo),valor]
+
 func dex() -> void:
-	if detalhe:
-		var f: Dictionary = CAT.formas[detalhe]
-		rot(f.nome+" • "+TIPOS.get(f.tipo,f.tipo.capitalize())+" • "+f.arquetipo+" • "+j.d.dex[detalhe],30)
-		rot("   ".join(Jornada.ATR.map(func(a): return a.to_upper()+" "+str(f.base[a]))),54)
-		rot("   •   ".join(f.golpes.map(func(id): return CAT.golpes[id].nome)),78)
-		bot("Voltar",236,105,105,abrir.bind(4))
-		return
 	rot("Formas conhecidas • %d / %d" % [j.d.dex.size(),CAT.formas.size()],26)
 	var i := 0
 	for id: String in CAT.formas:

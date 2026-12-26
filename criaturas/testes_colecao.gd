@@ -30,6 +30,42 @@ func _testar() -> void:
 		await process_frame
 		for n in c.corpo.get_children():
 			_checar(Rect2(Vector2.ZERO,Vector2(960,160)).encloses(n.get_rect()),str(i)+" "+str(n.get_rect()))
+	var celulas := {}
+	for n in c.corpo.get_children():
+		if n is Label and n.text.ends_with("×"):
+			celulas[n.tooltip_text] = n.text
+	for ataque: String in c.CAT.tipos:
+		for alvo: String in c.CAT.tipos:
+			var valor := str(j.calc.efetividade(ataque,alvo)).replace(".",",")+"×"
+			var chave := "%s contra %s • %s" % [c.elemento(ataque),c.elemento(alvo),valor]
+			_checar(celulas.get(chave) == valor,chave)
+	c.abrir(4)
+	var dex_anterior: Dictionary = j.d.dex.duplicate()
+	for id: String in c.CAT.formas:
+		j.d.dex[id] = "Vista"
+		c.ver(id)
+		await process_frame
+		var textos := PackedStringArray()
+		for n in c.corpo.get_children():
+			if n is Label:
+				textos.append(n.text)
+				var fonte: Font = n.get_theme_font("font")
+				var px: int = n.get_theme_font_size("font_size")
+				if n.autowrap_mode == TextServer.AUTOWRAP_OFF:
+					_checar(fonte.get_string_size(n.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x <= n.size.x,n.text)
+				else:
+					_checar(n.get_line_count()<=2,n.text)
+				_checar(n.get_rect().end.y<=160,"Altura • "+n.text)
+		var texto := "\n".join(textos)
+		var f: Dictionary = c.CAT.formas[id]
+		var p: Dictionary = c.CAT.passivas[f.passiva]
+		_checar(texto.contains(p.nome) and texto.contains(p.frente) and texto.contains(p.atras),id)
+		for golpe: String in f.golpes:
+			var g: Dictionary = c.CAT.golpes[golpe]
+			_checar(texto.contains(g.nome) and texto.contains(g.descricao),id+" "+golpe)
+	j.d.dex = dex_anterior
+	c.abrir(4)
+	_checar(c.busca.visible and c.detalhe.is_empty(),"Voltar ao bestiário")
 	c.selecionar("base3")
 	c.posicao(0)
 	_checar(j.equipe == ["base1","base0","base4"],"Duplicata bloqueada")
