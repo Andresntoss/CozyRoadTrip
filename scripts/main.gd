@@ -37,6 +37,7 @@ var _botao_fechar_painel: Button
 var _interface := Control.new()
 var _botoes := HBoxContainer.new()
 var _painel := PanelContainer.new()
+var _hud := preload("res://scripts/velocimetro.gd").new()
 var _info := Label.new()
 
 
@@ -87,14 +88,18 @@ func _montar_interface() -> void:
 	_painel.add_child(_colecao)
 	_painel.visible = false
 	_interface.add_child(_painel)
+	_interface.add_child(_hud)
+	_hud.acelerar.connect(_acelerar)
 	_interface.add_child(_botoes)
 	_botao_encontro = _botao("Encontro", _abrir.bind("encontro"))
 	_botao_inventario = _botao("Inventário", _abrir.bind("inventario"))
 	_botao("Criaturas", _abrir.bind("criaturas"))
+	_botao("Viagem", _abrir.bind("viagem"))
+	_botao("Diário", _abrir.bind("diario"))
 	_botao_fixar = _botao("Fixar", _alternar_topo)
 	_botao("_", func() -> void: get_window().mode = Window.MODE_MINIMIZED)
 	_botao("X", func() -> void: get_tree().quit())
-	# Fecha o painel com o mouse; vale para Inventário e Criaturas.
+	# Fechar o painel ativo.
 	_botao_fechar_painel = _botao("X", _alternar_painel)
 	_botao_fechar_painel.reparent(_interface)
 	_botao_fechar_painel.visible = false
@@ -115,7 +120,8 @@ func _botao(rotulo: String, acao: Callable) -> Button:
 func _abrir(secao: String) -> void:
 	var mesma := _painel.visible and _secao == secao
 	_secao = secao
-	if secao == "criaturas":
+	if secao in ["criaturas","viagem","diario"]:
+		_colecao.secao = secao
 		_colecao.mostrar("" if salvamento.pode_gravar else "Modo temporário. O salvamento original está protegido.")
 	_resultado = ""
 	_atualizar_textos()
@@ -131,11 +137,11 @@ func _atualizar_textos() -> void:
 	_botao_encontro.text = "Encontro! (%d)" % pendentes.size()
 	# Os botões mudam de largura; reposiciona só eles, sem mexer na janela.
 	_botoes.reset_size()
-	_botoes.position.x = _mundo.largura - _botoes.size.x - 4
+	_posicionar_hud()
 	for antigo: Node in _ofertas.get_children():
 		_ofertas.remove_child(antigo)
 		antigo.queue_free()
-	_colecao.visible = _secao == "criaturas"
+	_colecao.visible = _secao in ["criaturas","viagem","diario"]
 	_coluna.visible = not _colecao.visible
 	match _secao:
 		"inventario":
@@ -184,11 +190,35 @@ func _aplicar_janela() -> void:
 	_painel.position = Vector2.ZERO
 	_painel.size = Vector2(_mundo.largura, ALTURA_PAINEL)
 	_botoes.reset_size()
-	_botoes.position = Vector2(_mundo.largura - _botoes.size.x - 4, painel + 4)
+	_posicionar_hud()
 	_botao_fechar_painel.visible = _painel.visible
 	_botao_fechar_painel.reset_size()
 	_botao_fechar_painel.position = Vector2(_mundo.largura - _botao_fechar_painel.size.x - 4, 4)
-	_info.position = Vector2(4, painel + 4)
+
+func _posicionar_hud() -> void:
+	var y := (ALTURA_PAINEL if _painel.visible else 0) + 4
+	var largura := maxi(1,_mundo.largura-8)
+	var escala := minf(1.0,largura / maxf(1.0,_botoes.size.x))
+	_botoes.scale = Vector2.ONE * escala
+	_botoes.position = Vector2(_mundo.largura-4-_botoes.size.x*escala,y)
+	if _botoes.position.x < _hud.LARGURA + 8:
+		y += ceili(_botoes.size.y*escala)+3
+	_hud.position = Vector2(4,y)
+	_hud.scale = Vector2.ONE * minf(1.0,float(largura)/_hud.LARGURA)
+	_info.position = Vector2(4,y+33)
+	_instrumentos()
+
+func _acelerar() -> void:
+	_indice_velocidade = (_indice_velocidade + 1) % VELOCIDADES.size()
+	_mundo.multiplicador = VELOCIDADES[_indice_velocidade]
+	_instrumentos()
+
+func _kmh() -> int:
+	return roundi(_mundo.multiplicador * 30.0)
+
+func _instrumentos() -> void:
+	_hud.atualizar(_j.d.km,_kmh(),_mundo.pausado,_recrutamento.encontros().size() >= Recrutamento.LIMITE)
+
 
 
 func _alternar_painel() -> void:
@@ -217,7 +247,7 @@ func _process(delta: float) -> void:
 		var anterior := floori(_j.d.km)
 		salvamento.dados.coleta = _coleta
 		salvamento.dados.espera_encontro = _espera
-		_j.avancar(delta * _mundo.multiplicador / 120.0,_inventario,_recrutamento)
+		_j.avancar(delta * _kmh() / 3600.0,_inventario,_recrutamento)
 		if anterior != floori(_j.d.km):
 			_atualizar_textos()
 			if _colecao.is_visible_in_tree():
@@ -232,6 +262,8 @@ func _process(delta: float) -> void:
 			_espera = 0.0
 			salvamento.dados.espera_encontro = 0.0
 			_encontrar()
+	if _duelo == null:
+		_instrumentos()
 	if _info.visible:
 		_info.text = "FPS %d | escala %dx | Sempre visível: %s" % [
 			Engine.get_frames_per_second(), _escala, "sim" if get_window().always_on_top else "não"]
@@ -250,9 +282,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match tecla.keycode:
 		KEY_F1: _info.visible = not _info.visible
 		KEY_F2: _alternar_topo()
-		KEY_F4:
-			_indice_velocidade = (_indice_velocidade + 1) % VELOCIDADES.size()
-			_mundo.multiplicador = VELOCIDADES[_indice_velocidade]
+		KEY_F4: _acelerar()
 		KEY_F6: _inventario.adicionar(Inventario.AGRADO) # apenas para teste
 		KEY_F7:
 			if _recrutamento.encontros().size() >= Recrutamento.LIMITE:

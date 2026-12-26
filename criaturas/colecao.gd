@@ -1,11 +1,12 @@
 extends Control
 const Jornada = preload("res://criaturas/jornada.gd")
 const CAT = Jornada.CAT
-const ABAS := ["Ficha","Organizar","Equipe","Treino","Viagem","Bestiário","Diário"]
+const ABAS := ["Ficha","Organizar","Equipe","Treino","Bestiário"]
 const TIPOS := {"agua":"Água","espirito":"Espírito"}
 var j: Jornada
 var atual := "base2"
 var fixo := ""
+var secao := "criaturas"
 var aba := 0
 var inicio := 0
 var pagina := 0
@@ -92,7 +93,7 @@ func entrada(txt: String,x: int,y: int,w: int,limite: int,fn: Callable) -> void:
 	bot("Salvar",x+w+3,y,65,func(): fn.call(e.text))
 
 func tick() -> void:
-	if aba == 4 and not confirmar:
+	if secao == "viagem":
 		atualizar()
 
 func captura(id: String) -> void:
@@ -104,7 +105,7 @@ func captura(id: String) -> void:
 
 func selecionar(id: String) -> void:
 	atual = id
-	abrir(aba if aba < 5 else 0)
+	abrir(aba if aba < 4 else 0)
 
 func abrir(i: int) -> void:
 	aba = i
@@ -151,13 +152,13 @@ func listar() -> void:
 		var f: Dictionary = CAT.formas[p.especie]
 		if not busca.text.strip_edges().is_empty() and (f.nome+" "+p.apelido).findn(busca.text.strip_edges()) < 0:
 			continue
-		if filtro not in ["Todos",f.nome,TIPOS.get(f.tipo,f.tipo.capitalize())]:
+		if secao == "criaturas" and filtro not in ["Todos",f.nome,TIPOS.get(f.tipo,f.tipo.capitalize())]:
 			if not ((filtro == "Favoritos" and p.favorito) or (filtro == "Treino" and p.treino) or (filtro == "Shiny" and p.shiny)):
 				continue
 		ids.append(p.id_individual)
-		if ordem != "Captura":
+		if secao == "criaturas" and ordem != "Captura":
 			valores[p.id_individual] = valor(p)
-	if ordem != "Captura":
+	if secao == "criaturas" and ordem != "Captura":
 		ids.sort_custom(func(a,b): return valores[a] < valores[b])
 	inicio = mini(inicio,maxi(0,ids.size()-5))
 	bot("▲",181,3,22,rolar.bind(-5))
@@ -168,21 +169,37 @@ func listar() -> void:
 		var pos := j.equipe.find(id)
 		var prefixo := "%d ♛  " % (pos+1) if pos >= 0 else ""
 		var y := 26+i*22
-		bot("✓" if marcados.has(id) else "·",5,y,23,marcar.bind(id),marcados.has(id))
+		if secao == "criaturas":
+			bot("✓" if marcados.has(id) else "·",5,y,23,marcar.bind(id),marcados.has(id))
+		elif p.volta > 0:
+			rot("→",y,7,20)
 		var b := bot(prefixo+("★ " if p.favorito else "")+j.nome(p)+("  ↑" if p.treino else ""),30,y,197,selecionar.bind(id),atual == id)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.tooltip_text = id
 		if p.shiny:
 			b.add_theme_color_override("font_color",Color("ffda74"))
+	if secao == "viagem":
+		rot("Escolha uma criatura",137,6,220)
+		return
 	rot("%d de %d  •  %d marcadas" % [ids.size(),j.pets.size(),marcados.size()],137,6,220)
 
 func atualizar() -> void:
 	for n in corpo.get_children():
 		corpo.remove_child(n)
 		n.queue_free()
+	busca.visible = secao != "diario"
+	if secao == "diario":
+		diario()
+		return
 	listar()
+	if secao == "viagem":
+		rot("VIAGEM    /    Expedições e afinidade",3).modulate = Color("77eddb")
+		viagem(j.pets[atual])
+		if aviso:
+			rot(aviso,136).modulate = Color("ffcf83")
+		return
 	for i in ABAS.size():
-		bot(ABAS[i],236+i*98,3,95,abrir.bind(i),aba == i)
+		bot(ABAS[i],236+i*137,3,133,abrir.bind(i),aba == i)
 	var p: Dictionary = j.pets[atual]
 	if confirmar:
 		rot(confirmar,45)
@@ -194,9 +211,7 @@ func atualizar() -> void:
 		1: organizar(p)
 		2: times(p)
 		3: treino(p)
-		4: viagem(p)
-		5: dex()
-		6: diario()
+		4: dex()
 	if aviso:
 		rot(aviso,136).modulate = Color("ffcf83")
 
@@ -345,7 +360,7 @@ func dex() -> void:
 		rot(f.nome+" • "+TIPOS.get(f.tipo,f.tipo.capitalize())+" • "+f.arquetipo+" • "+j.d.dex[detalhe],30)
 		rot("   ".join(Jornada.ATR.map(func(a): return a.to_upper()+" "+str(f.base[a]))),54)
 		rot("   •   ".join(f.golpes.map(func(id): return CAT.golpes[id].nome)),78)
-		bot("Voltar",236,105,105,abrir.bind(5))
+		bot("Voltar",236,105,105,abrir.bind(4))
 		return
 	rot("Formas conhecidas • %d / %d" % [j.d.dex.size(),CAT.formas.size()],26)
 	var i := 0
@@ -359,11 +374,15 @@ func ver(id: String) -> void:
 	atualizar()
 
 func diario() -> void:
-	opc(["Tudo","Viagem","Equipe","Captura","Evolução","Recorde","Conquista","Nota"],categoria,236,28,115,func(v): categoria=v; pagina=0; mostrar(""))
-	entrada("Escreva uma lembrança…",357,28,405,85,nota)
+	rot("DIÁRIO DE VIAGEM",5,12,210).modulate = Color("77eddb")
+	rot("%d registros  •  %.1f km" % [j.d.diario.size(),j.d.km],28,12,213)
+	rot("Filtrar por categoria",60,12,205)
+	opc(["Tudo","Viagem","Equipe","Captura","Evolução","Recorde","Conquista","Nota"],categoria,12,84,190,func(v): categoria=v; pagina=0; mostrar(""))
+	entrada("Escreva uma lembrança…",236,10,597,85,nota)
 	var itens: Array = j.d.diario.filter(func(e): return categoria=="Tudo" or e.tipo==categoria)
 	itens.reverse()
 	pagina = clampi(pagina,0,maxi(0,ceili(itens.size()/4.0)-1))
+	rot("Página %d" % (pagina+1),118,12,200)
 	bot("▲",901,55,23,mudar_pagina.bind(-1))
 	bot("▼",901,125,23,mudar_pagina.bind(1))
 	for i in mini(4,itens.size()-4*pagina):
@@ -381,4 +400,5 @@ func nota(txt: String) -> void:
 		j.logar("Nota",txt.strip_edges().left(85))
 		j.save.gravar()
 		categoria = "Tudo"
-		abrir(6)
+		pagina = 0
+		mostrar("")

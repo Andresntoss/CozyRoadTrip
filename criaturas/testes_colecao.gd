@@ -25,7 +25,7 @@ func _testar() -> void:
 	_checar(c.is_visible_in_tree() and not cena._mundo.pausado, "Viagem")
 	var j := cena._j
 	_checar(c.resumo(j.pets[c.atual]).contains("HP 75"), "Ficha")
-	for i in 7:
+	for i in c.ABAS.size():
 		c.abrir(i)
 		await process_frame
 		for n in c.corpo.get_children():
@@ -55,7 +55,11 @@ func _testar() -> void:
 	for ordem in ["Nome","Potencial","Espécie","HP"]:
 		c.ordem = ordem
 		c.atualizar()
+	cena._abrir("diario")
+	_checar(not c.busca.visible and c.secao == "diario","Diário independente")
 	c.nota("Primeira estrada")
+	cena._abrir("viagem")
+	_checar(c.busca.visible and c.secao == "viagem","Viagem independente")
 	c.selecionar("base6")
 	c.enviar()
 	_checar(j.protegido("base6"),"Expedição")

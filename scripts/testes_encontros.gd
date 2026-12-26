@@ -50,5 +50,25 @@ func _testar() -> void:
 	_tecla(KEY_ESCAPE)
 	jogo._process(Main.INTERVALO_ENCONTRO)
 	_verificar(r.encontros().size() == 3, "Encontro automático")
+	var hud := jogo._hud
+	_verificar(hud.velocidade.text.contains("60 km/h"),"Velocidade inicial")
+	hud.velocidade.pressed.emit()
+	_verificar(jogo._kmh() == 90,"Acelerador")
+	_tecla(KEY_F4)
+	_verificar(jogo._kmh() == 30,"Ritmo lento")
+	_tecla(KEY_F4)
+	jogo._j.d.km = 49.99
+	_tecla(KEY_SPACE)
+	jogo._process(1.2)
+	_verificar(jogo._j.d.km == 49.99 and hud.velocidade.text.contains("0 km/h"),"Pausa")
+	_verificar(hud.barra.tooltip_text.contains("cheia") and hud.barra.value > 49.9,"Aviso e progresso")
+	r.encontros().clear()
+	_tecla(KEY_SPACE)
+	jogo._process(1.2)
+	_verificar(hud.total.text.begins_with("50.01") and hud.barra.value < 0.02 and r.encontros().size()==1,"Virada de 50 km")
+	for largura in [640,960,1280]:
+		jogo._mundo.largura = largura
+		jogo._posicionar_hud()
+		_verificar(not hud.get_global_rect().intersects(jogo._botoes.get_global_rect()),"Sobreposição %d" % largura)
 	print("Encontros • %d falhas" % erros)
 	quit(int(erros > 0))
