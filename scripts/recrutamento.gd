@@ -10,6 +10,8 @@ const LIMITE := 3
 const TIPOS: Dictionary = {"agua": "Água", "fogo": "Fogo", "terra": "Terra", "ar": "Ar",
 	"natureza": "Natureza", "artificial": "Artificial", "espirito": "Espírito"}
 
+const Jornada = preload("res://criaturas/jornada.gd")
+var j: Jornada
 var catalogo: Catalogo = preload("res://criaturas/catalogo.tres")
 var _salvamento: Salvamento
 var _inventario: Inventario
@@ -38,6 +40,8 @@ func encontrar() -> bool:
 	var basicas := catalogo.formas.keys().filter(
 		func(id: String) -> bool: return catalogo.formas[id].linhagem == id)
 	encontros().append(basicas.pick_random())
+	if j:
+		j.visto(encontros().back())
 	_salvamento.gravar()
 	return true
 
@@ -48,10 +52,15 @@ func oferecer(indice: int) -> bool:
 		return false
 	var capturou := randf() < CHANCE
 	if capturou:
-		# IVs ficam vazios até a frente Criaturas definir como sortear.
 		colecao().append({"id_individual": "%d-%d" % [Time.get_unix_time_from_system(), randi()],
 			"especie": encontros().pop_at(indice), "apelido": "", "favorito": false,
 			"shiny": false, "iv": {}, "ev": {}})
+		if j:
+			j.capturar(colecao().back(),indice in j.d.especiais)
+			j.d.especiais.erase(indice)
+			for k in j.d.especiais.size():
+				if j.d.especiais[k] > indice:
+					j.d.especiais[k] -= 1
 	_inventario.consumir(Inventario.AGRADO) # grava tudo de uma vez
 	return capturou
 

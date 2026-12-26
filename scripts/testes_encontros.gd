@@ -21,14 +21,13 @@ func _verificar(ok: bool, caso: String) -> void:
 
 func _testar() -> void:
 	var jogo := Main.new()
+	jogo.salvamento = Main.Salvamento.new()
+	jogo.salvamento.pode_gravar = false
 	root.add_child(jogo)
 	var r := jogo._recrutamento
-	# Isola o inventário e a coleção do teste sem escrever no save.
-	r._salvamento.pode_gravar = false
-	r._salvamento.dados = {"encontros": [], "colecao": [], "inventario": {}}
 	jogo._espera = 0
 	jogo._coleta = 0
-	var inicial := jogo._colecao.lista.size()
+	var inicial := jogo._j.pets.size()
 	_tecla(KEY_F7)
 	_verificar(r.encontros().size() == 1 and jogo._botao_encontro.visible, "F7")
 	jogo._botao_encontro.pressed.emit()
@@ -42,9 +41,9 @@ func _testar() -> void:
 		_tecla(KEY_F6)
 		jogo._ofertas.get_child(0).pressed.emit()
 		_verificar(jogo._inventario.quantidade(Main.Inventario.AGRADO) == 0, "Consumo")
-		if not r.colecao().is_empty():
+		if r.colecao().size() > inicial:
 			break
-	_verificar(r.encontros().size() == 2 and jogo._colecao.lista.size() == inicial+1, "Captura")
+	_verificar(r.encontros().size() == 2 and jogo._j.pets.size() == inicial+1, "Captura")
 	_tecla(KEY_F5)
 	_tecla(KEY_F7)
 	_verificar(r.encontros().size() == 2, "F7 bloqueado no duelo")

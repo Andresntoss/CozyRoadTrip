@@ -1,137 +1,384 @@
 extends Control
-## Os índices identificam indivíduos, inclusive quando a espécie se repete.
-const DADOS = preload("res://criaturas/catalogo.tres")
-const TIPOS := {"agua":"Água", "espirito":"Espírito"}
-const POS := ["1  Vanguarda", "2  Retaguarda", "3  Reserva"]
-var lista := ["musgato","soprino","farolento","musgato","marecula","cinzeiro","ferruxo","marco_lito"]
-var equipe := [1,0,4]
-var escolhido := 2
+const Jornada = preload("res://criaturas/jornada.gd")
+const CAT = Jornada.CAT
+const ABAS := ["Ficha","Organizar","Equipe","Treino","Viagem","Bestiário","Diário"]
+const TIPOS := {"agua":"Água","espirito":"Espírito"}
+var j: Jornada
+var atual := "base2"
+var fixo := ""
+var aba := 0
 var inicio := 0
-var _linhas: Array[Button] = []
-var _posicoes: Array[Button] = []
-var _ficha: Label
-var _stats: Label
-var _golpes: Label
-var _aviso: Label
-var _acima: Button
-var _abaixo: Button
-
-func adicionar(especie: String) -> void:
-	if not DADOS.formas.has(especie):
-		return
-	lista.append(especie)
-	if is_node_ready():
-		escolhido = lista.size()-1
-		_rolar(lista.size())
-
-func escalacao() -> Array:
-	var ids := []
-	for i: int in equipe:
-		ids.append(lista[i])
-	return ids
+var pagina := 0
+var filtro := "Todos"
+var ordem := "Captura"
+var categoria := "Tudo"
+var busca := LineEdit.new()
+var corpo := Control.new()
+var marcados := {}
+var ids := []
+var aviso := ""
+var confirmar := ""
+var acao := Callable()
+var detalhe := ""
+var _base := Control.new()
 
 func _ready() -> void:
-	_acima = _botao("▲",111,4,22,_rolar.bind(-1))
-	_abaixo = _botao("▼",111,133,22,_rolar.bind(1))
-	for i in range(7):
-		var b := _botao("",6,3+i*22,104,_selecionar.bind(i))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.flat = true
-		_linhas.append(b)
-	_rotulo("Características",156,3)
-	_ficha = _rotulo("",156,22)
-	_stats = _rotulo("",164,41)
-	_golpes = _rotulo("",156,64)
-	for i in range(3):
-		_posicoes.append(_botao(POS[i],156+i*111,98,105,_atribuir.bind(i)))
-	_aviso = _rotulo("",156,124)
-	_atualizar()
+	add_child(_base)
+	_base.size = Vector2(960,160)
+	_base.add_child(corpo)
+	corpo.size = _base.size
+	_base.mouse_filter = Control.MOUSE_FILTER_PASS
+	corpo.mouse_filter = Control.MOUSE_FILTER_PASS
+	busca.placeholder_text = "Buscar nome…"
+	campo(busca,5,3,173)
+	_base.add_child(busca)
+	busca.text_changed.connect(func(_t): inicio = 0; atualizar())
+	resized.connect(ajustar)
+	ajustar()
+	atualizar()
 
-func _rotulo(txt: String, x: int, y: int) -> Label:
-	var l := Label.new()
-	l.position = Vector2(x,y)
-	l.anchor_right = 1
-	l.offset_right = -34
-	l.offset_bottom = y+18
-	l.clip_text = true
-	l.add_theme_font_size_override("font_size",11)
-	l.text = txt
-	add_child(l)
-	return l
+func ajustar() -> void:
+	_base.scale = Vector2.ONE * minf(1.0,size.x/960.0)
 
-func _botao(txt: String, x: int, y: int, w: int, acao: Callable) -> Button:
+func campo(n: Control,x: int,y: int,w: int) -> void:
+	n.add_theme_font_size_override("font_size",10)
+	n.position = Vector2(x,y)
+	n.size = Vector2(w,21)
+
+func bot(txt: String,x: int,y: int,w: int,fn: Callable,ativo := false) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.position = Vector2(x,y)
 	b.clip_text = true
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size",10)
-	b.pressed.connect(acao)
-	add_child(b)
-	b.size = Vector2(w,20)
+	b.pressed.connect(fn)
+	corpo.add_child(b)
+	campo(b,x,y,w)
+	if ativo:
+		b.add_theme_color_override("font_color",Color("77eddb"))
+		var estilo := StyleBoxFlat.new()
+		estilo.bg_color = Color("154650")
+		estilo.border_color = Color("52cfe5")
+		estilo.set_border_width_all(1)
+		b.add_theme_stylebox_override("normal",estilo)
 	return b
 
-func _draw() -> void:
-	draw_rect(Rect2(2,2,134,156),Color("929292"),false,2)
-	for k in range(_linhas.size()):
-		var y := 3 + k*22
-		if inicio+k == escolhido:
-			draw_rect(Rect2(6,y,104,22),Color("30c3ff"),false,1)
-		if equipe.has(inicio+k):
-			var p := Vector2(24,y+6)
-			draw_colored_polygon(PackedVector2Array([p,p+Vector2(3,4),p+Vector2(6,0),p+Vector2(9,4),p+Vector2(12,0),p+Vector2(10,9),p+Vector2(2,9)]),Color("ffbd48"))
+func rot(txt: String,y: int,x := 236,w := 682) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.clip_text = true
+	l.tooltip_text = txt
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	corpo.add_child(l)
+	campo(l,x,y,w)
+	return l
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-			_rolar(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
-			accept_event()
+func opc(itens: Array,valor: String,x: int,y: int,w: int,fn: Callable) -> void:
+	var o := OptionButton.new()
+	o.fit_to_longest_item = false
+	for item: String in itens:
+		o.add_item(item)
+	o.select(itens.find(valor))
+	o.item_selected.connect(func(i): fn.call(itens[i]))
+	corpo.add_child(o)
+	campo(o,x,y,w)
 
-func _rolar(delta: int) -> void:
-	inicio = clampi(inicio+delta,0,lista.size()-_linhas.size())
-	_atualizar()
+func entrada(txt: String,x: int,y: int,w: int,limite: int,fn: Callable) -> void:
+	var e := LineEdit.new()
+	e.max_length = limite
+	e.placeholder_text = txt
+	corpo.add_child(e)
+	campo(e,x,y,w)
+	e.text_submitted.connect(fn)
+	bot("Salvar",x+w+3,y,65,func(): fn.call(e.text))
 
-func _selecionar(linha: int) -> void:
-	escolhido = inicio+linha
-	_atualizar()
+func tick() -> void:
+	if aba == 4 and not confirmar:
+		atualizar()
 
-func _atribuir(pos: int) -> void:
-	var anterior := equipe.find(escolhido)
-	if anterior >= 0:
-		equipe[anterior] = equipe[pos]
+func captura(id: String) -> void:
+	busca.text = ""
+	filtro = "Todos"
+	ordem = "Captura"
+	inicio = maxi(0,j.pets.size()-5)
+	selecionar(id)
+
+func selecionar(id: String) -> void:
+	atual = id
+	abrir(aba if aba < 5 else 0)
+
+func abrir(i: int) -> void:
+	aba = i
+	pagina = 0
+	detalhe = ""
+	mostrar("")
+
+func mostrar(msg: String) -> void:
+	aviso = msg
+	confirmar = ""
+	acao = Callable()
+	atualizar()
+
+func pedir(txt: String,fn: Callable) -> void:
+	confirmar = txt
+	acao = fn
+	atualizar()
+
+func rolar(n: int) -> void:
+	inicio = clampi(inicio+n,0,maxi(0,ids.size()-5))
+	atualizar()
+
+func _gui_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.pressed and ev.position.x < 229:
+		if ev.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			rolar(1 if ev.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+
+func marcar(id: String) -> void:
+	if not marcados.erase(id):
+		marcados[id] = true
+	mostrar("")
+
+func valor(p: Dictionary) -> Variant:
+	match ordem:
+		"Nome": return j.nome(p).to_lower()
+		"Espécie": return CAT.formas[p.especie].nome
+		"Potencial": return -j.potencial(p)
+		_: return -j.atributos(p)[ordem.to_lower()]
+
+func listar() -> void:
+	ids.clear()
+	var valores := {}
+	for p: Dictionary in j.d.colecao:
+		var f: Dictionary = CAT.formas[p.especie]
+		if not busca.text.strip_edges().is_empty() and (f.nome+" "+p.apelido).findn(busca.text.strip_edges()) < 0:
+			continue
+		if filtro not in ["Todos",f.nome,TIPOS.get(f.tipo,f.tipo.capitalize())]:
+			if not ((filtro == "Favoritos" and p.favorito) or (filtro == "Treino" and p.treino) or (filtro == "Shiny" and p.shiny)):
+				continue
+		ids.append(p.id_individual)
+		if ordem != "Captura":
+			valores[p.id_individual] = valor(p)
+	if ordem != "Captura":
+		ids.sort_custom(func(a,b): return valores[a] < valores[b])
+	inicio = mini(inicio,maxi(0,ids.size()-5))
+	bot("▲",181,3,22,rolar.bind(-5))
+	bot("▼",205,3,22,rolar.bind(5))
+	for i in mini(5,ids.size()-inicio):
+		var id: String = ids[inicio+i]
+		var p: Dictionary = j.pets[id]
+		var pos := j.equipe.find(id)
+		var prefixo := "%d ♛  " % (pos+1) if pos >= 0 else ""
+		var y := 26+i*22
+		bot("✓" if marcados.has(id) else "·",5,y,23,marcar.bind(id),marcados.has(id))
+		var b := bot(prefixo+("★ " if p.favorito else "")+j.nome(p)+("  ↑" if p.treino else ""),30,y,197,selecionar.bind(id),atual == id)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.tooltip_text = id
+		if p.shiny:
+			b.add_theme_color_override("font_color",Color("ffda74"))
+	rot("%d de %d  •  %d marcadas" % [ids.size(),j.pets.size(),marcados.size()],137,6,220)
+
+func atualizar() -> void:
+	for n in corpo.get_children():
+		corpo.remove_child(n)
+		n.queue_free()
+	listar()
+	for i in ABAS.size():
+		bot(ABAS[i],236+i*98,3,95,abrir.bind(i),aba == i)
+	var p: Dictionary = j.pets[atual]
+	if confirmar:
+		rot(confirmar,45)
+		bot("Confirmar",236,81,114,acao)
+		bot("Cancelar",356,81,114,mostrar.bind(""))
+		return
+	match aba:
+		0: ficha(p)
+		1: organizar(p)
+		2: times(p)
+		3: treino(p)
+		4: viagem(p)
+		5: dex()
+		6: diario()
+	if aviso:
+		rot(aviso,136).modulate = Color("ffcf83")
+
+func resumo(p: Dictionary) -> String:
+	var a := j.atributos(p)
+	return "%s   HP %d   ATK %.1f   DEF %.1f   SP.ATK %.1f   SP.DEF %.1f   SPD %.1f   •   IV %d%%" % [j.nome(p),a.hp,a.atk,a.def,a.sp_atk,a.sp_def,a.spd,j.potencial(p)]
+
+func ficha(p: Dictionary) -> void:
+	var f: Dictionary = CAT.formas[p.especie]
+	var passiva: Dictionary = CAT.passivas[f.passiva]
+	rot("%s  |  %s  |  %s  |  %s" % [f.nome,TIPOS.get(f.tipo,f.tipo.capitalize()),f.arquetipo,passiva.nome],27).tooltip_text = passiva.frente+" / "+passiva.atras
+	rot(resumo(p),48)
+	if j.pets.has(fixo):
+		rot(resumo(j.pets[fixo]),69).modulate = Color("77eddb")
 	else:
-		for k in range(3):
-			if k != pos and DADOS.formas[lista[equipe[k]]].linhagem == DADOS.formas[lista[escolhido]].linhagem:
-				_aviso.text = "Essa linhagem já ocupa a posição %d. Substitua esse integrante." % (k+1)
-				return
-	equipe[pos] = escolhido
-	_atualizar()
+		rot("   •   ".join(f.golpes.map(func(id): return CAT.golpes[id].nome)),69).tooltip_text = "\n".join(f.golpes.map(func(id): return CAT.golpes[id].descricao))
+	var origem: String = "%s  %s  •  km %d" % [p.origem,p.data,p.km] if p.data else p.origem
+	rot("%s     |    %d vitórias    %d derrotas    %d nocautes" % [origem,p.v,p.d,p.ko],90)
+	bot("★ Favorita" if p.favorito else "Favoritar",236,112,98,trocar.bind("favorito"),p.favorito)
+	bot("Desfixar" if fixo else "Comparar",338,112,99,comparar)
+	entrada("Apelido",445,112,150,20,apelido)
+	bot("Treino ✓" if p.treino else "Marcar treino",670,112,120,trocar.bind("treino"),p.treino)
+	bot("Libertar",797,112,114,soltar.bind([atual]))
 
-func _atualizar() -> void:
-	_acima.disabled = inicio == 0
-	_abaixo.disabled = inicio+_linhas.size() >= lista.size()
-	for k in range(_linhas.size()):
-		var i := inicio+k
-		var pos := equipe.find(i)
-		var prefixo := "%d#     " % (pos+1) if pos >= 0 else "          "
-		_linhas[k].text = prefixo + DADOS.formas[lista[i]].nome
-		_linhas[k].tooltip_text = "Indivíduo %02d" % (i+1)
-	var f: Dictionary = DADOS.formas[lista[escolhido]]
-	var p: Dictionary = DADOS.passivas[f.passiva]
-	_ficha.text = "%s | %s | %s | %s" % [f.nome,TIPOS.get(f.tipo,f.tipo.capitalize()),f.arquetipo,p.nome]
-	_ficha.tooltip_text = "Vanguarda — %s\nRetaguarda — %s" % [p.frente,p.atras]
-	var a: Dictionary = f.base
-	_stats.text = "HP %d   ATK %d   DEF %d   SP.ATK %d   SP.DEF %d   SPD %d" % [a.hp,a.atk,a.def,a.sp_atk,a.sp_def,a.spd]
-	var nomes := PackedStringArray()
-	var descricoes := PackedStringArray()
-	for id: String in f.golpes:
-		var g: Dictionary = DADOS.golpes[id]
-		nomes.append(g.nome)
-		descricoes.append(g.nome + " — " + g.descricao)
-	_golpes.text = "   •   ".join(nomes)
-	_golpes.tooltip_text = "\n".join(descricoes)
-	for k in range(3):
-		_posicoes[k].disabled = equipe[k] == escolhido
-		_posicoes[k].tooltip_text = DADOS.formas[lista[equipe[k]]].nome
-	_aviso.text = "Escolha a posição de %s. A equipe vale para o próximo duelo (F5)." % f.nome
-	queue_redraw()
+func comparar() -> void:
+	fixo = atual if not fixo else ""
+	mostrar("Selecione outra criatura para comparar." if fixo else "")
+
+func apelido(txt: String) -> void:
+	j.pets[atual].apelido = txt.strip_edges().left(20)
+	j.save.gravar()
+	mostrar("Apelido atualizado.")
+
+func trocar(chave: String) -> void:
+	var p: Dictionary = j.pets[atual]
+	p[chave] = not p[chave]
+	j.save.gravar()
+	mostrar("")
+
+func soltar(alvos: Array) -> void:
+	if alvos.is_empty() or alvos.any(j.protegido):
+		mostrar("Selecione criaturas disponíveis. Favoritas, equipes salvas e expedições são protegidas.")
+		return
+	var nomes := ", ".join(alvos.slice(0,3).map(func(id): return j.nome(j.pets[id])))
+	pedir("Libertar %d permanentemente? %s%s" % [alvos.size(),nomes,"…" if alvos.size()>3 else ""],remover.bind(alvos))
+
+func remover(alvos: Array) -> void:
+	if not j.liberar(alvos):
+		mostrar("A seleção contém criaturas protegidas.")
+		return
+	limpar()
+
+func limpar() -> void:
+	marcados.clear()
+	if not j.pets.has(atual):
+		atual = j.equipe[0]
+	if not j.pets.has(fixo):
+		fixo = ""
+	mostrar("Alterações salvas.")
+
+func organizar(p: Dictionary) -> void:
+	var filtros := ["Todos","Favoritos","Treino","Shiny"]
+	for f: Dictionary in CAT.formas.values():
+		var tipo: String = TIPOS.get(f.tipo,f.tipo.capitalize())
+		if not filtros.has(tipo):
+			filtros.append(tipo)
+	for f: Dictionary in CAT.formas.values():
+		filtros.append(f.nome)
+	rot("Filtrar por espécie, elemento ou marca                         Ordenar por",27)
+	opc(filtros,filtro,236,49,188,func(v): filtro=v; inicio=0; mostrar(""))
+	opc(["Captura","Nome","Espécie","Potencial","HP","ATK","DEF","SP_ATK","SP_DEF","SPD"],ordem,433,49,165,func(v): ordem=v; inicio=0; mostrar(""))
+	bot("Limpar marcas",236,76,130,func(): marcados.clear(); mostrar(""))
+	bot("Libertar marcadas (%d)" % marcados.size(),374,76,180,soltar.bind(marcados.keys()))
+	rot("Marque na coluna esquerda. A seleção é mantida ao filtrar. Atual • "+j.nome(p),104)
+
+func times(p: Dictionary) -> void:
+	rot("Escolha a posição de "+j.nome(p)+"   •   Equipe atual do F5",27)
+	for i in 3:
+		bot(["Frente","Atrás","Reserva"][i]+" • "+j.nome(j.pets[j.equipe[i]]),236+224*i,50,218,posicao.bind(i),j.equipe[i]==atual)
+		var k := str(i+1)
+		bot("Salvar "+k,236+224*i,79,75,preset.bind(k,"salvar"))
+		if j.d.times.has(k):
+			bot("Usar "+k,314+224*i,79,69,preset.bind(k,"usar"))
+			bot("Apagar",386+224*i,79,68,preset.bind(k,"apagar"))
+			rot(", ".join(j.d.times[k].map(func(id): return j.nome(j.pets[id]))),103,236+224*i,218)
+
+func posicao(i: int) -> void:
+	mostrar(j.posicao(atual,i))
+
+func preset(k: String,modo: String) -> void:
+	match modo:
+		"salvar": j.d.times[k] = j.equipe.duplicate()
+		"usar": j.equipe.assign(j.d.times[k])
+		"apagar": j.d.times.erase(k)
+	j.save.gravar()
+	mostrar("Equipe atualizada.")
+
+func treino(p: Dictionary) -> void:
+	rot("Receptor • "+j.nome(p)+"    |    Marque o doador para treino na Ficha e selecione só ele na coluna esquerda.",27)
+	for i in 6:
+		var a: String = Jornada.ATR[i]
+		rot("%s   IV %d   EV %d" % [a.to_upper(),p.iv[a],p.ev[a]],51,236+113*i,112)
+		bot("Treinar",236+113*i,74,105,preparar.bind(a))
+	bot("Evoluir",236,103,108,preparar.bind("evoluir"))
+	rot("Mesmo grupo +5 • Mesmo tipo +3 • Outros +2   |   Limite 20 por atributo, 40 totais",103,352,560)
+
+func preparar(a: String) -> void:
+	if marcados.size() != 1:
+		mostrar("Marque apenas um doador na coluna esquerda.")
+		return
+	var outro: String = marcados.keys()[0]
+	if outro == atual or j.protegido(outro) or not j.pets[outro].treino:
+		mostrar("Selecione um doador diferente, marcado para treino e sem proteção.")
+		return
+	var p: Dictionary = j.pets[outro]
+	pedir("Consumir %s (IV %d%%) para %s • %s? A ação é permanente." % [j.nome(p),j.potencial(p),j.nome(j.pets[atual]),a.to_upper()],consumir.bind(atual,outro,a))
+
+func consumir(id: String,outro: String,a: String) -> void:
+	var erro := j.consumir(id,outro,a)
+	if erro:
+		mostrar(erro)
+	else:
+		limpar()
+
+func viagem(p: Dictionary) -> void:
+	rot("%s    •    %.1f km    |    %s    •    Afinidade %d/100" % [Jornada.ROTA,j.d.km,j.nome(p),p.afeto],27)
+	rot("A equipe ganha afinidade a cada 5 km. A vanguarda traz agrados a cada 25 km e dobra o presente com 50 de afinidade.",51)
+	rot("A cada 50 km pode surgir um encontro especial se houver vaga. Chance shiny ampliada de 1/512 para 1/32.",76)
+	if p.volta > 0:
+		rot("Em expedição • faltam %.1f km" % (p.volta-j.d.km),104)
+	else:
+		bot("Expedição • 10 km",236,104,159,enviar)
+		rot("Retorna com dois agrados. Use criaturas fora das equipes.",104,401,511)
+
+func enviar() -> void:
+	if atual in j.equipe or j.d.times.values().any(func(t): return atual in t):
+		mostrar("Remova das equipes antes de enviar.")
+		return
+	j.pets[atual].volta = j.d.km + Jornada.EXPEDICAO
+	j.save.gravar()
+	mostrar("Expedição iniciada.")
+
+func dex() -> void:
+	if detalhe:
+		var f: Dictionary = CAT.formas[detalhe]
+		rot(f.nome+" • "+TIPOS.get(f.tipo,f.tipo.capitalize())+" • "+f.arquetipo+" • "+j.d.dex[detalhe],30)
+		rot("   ".join(Jornada.ATR.map(func(a): return a.to_upper()+" "+str(f.base[a]))),54)
+		rot("   •   ".join(f.golpes.map(func(id): return CAT.golpes[id].nome)),78)
+		bot("Voltar",236,105,105,abrir.bind(5))
+		return
+	rot("Formas conhecidas • %d / %d" % [j.d.dex.size(),CAT.formas.size()],26)
+	var i := 0
+	for id: String in CAT.formas:
+		var b := bot(CAT.formas[id].nome if j.d.dex.has(id) else "???",236+(i%5)*136,49+floori(i/5.0)*29,130,ver.bind(id),j.d.dex.get(id,"Vista")!="Vista")
+		b.disabled = not j.d.dex.has(id)
+		i += 1
+
+func ver(id: String) -> void:
+	detalhe = id
+	atualizar()
+
+func diario() -> void:
+	opc(["Tudo","Viagem","Equipe","Captura","Evolução","Recorde","Conquista","Nota"],categoria,236,28,115,func(v): categoria=v; pagina=0; mostrar(""))
+	entrada("Escreva uma lembrança…",357,28,405,85,nota)
+	var itens: Array = j.d.diario.filter(func(e): return categoria=="Tudo" or e.tipo==categoria)
+	itens.reverse()
+	pagina = clampi(pagina,0,maxi(0,ceili(itens.size()/4.0)-1))
+	bot("▲",901,55,23,mudar_pagina.bind(-1))
+	bot("▼",901,125,23,mudar_pagina.bind(1))
+	for i in mini(4,itens.size()-4*pagina):
+		var e: Dictionary = itens[4*pagina+i]
+		rot("%s   •   km %d   •   %s   |   %s" % [e.data,e.km,e.tipo,e.texto],54+i*24,236,661)
+	if itens.is_empty():
+		rot("Nenhum registro nesta categoria.",60)
+
+func mudar_pagina(delta: int) -> void:
+	pagina += delta
+	atualizar()
+
+func nota(txt: String) -> void:
+	if txt.strip_edges():
+		j.logar("Nota",txt.strip_edges().left(85))
+		j.save.gravar()
+		categoria = "Tudo"
+		abrir(6)

@@ -37,6 +37,8 @@ func _verificar(ok: bool, caso: String) -> void:
 
 func _teste() -> void:
 	cena = Main.new()
+	cena.salvamento = Main.Salvamento.new()
+	cena.salvamento.pode_gravar = false
 	root.add_child(cena)
 	for ligacao: Dictionary in cena.tree_exiting.get_connections():
 		cena.tree_exiting.disconnect(ligacao.callable)

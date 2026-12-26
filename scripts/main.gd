@@ -23,6 +23,8 @@ var _coleta := 0.0
 var _recrutamento: Recrutamento
 var _espera := 0.0
 var _resultado := ""
+const Jornada = preload("res://criaturas/jornada.gd")
+var _j: Jornada
 var _colecao := preload("res://criaturas/colecao.gd").new()
 var _coluna := VBoxContainer.new()
 var _ofertas := HBoxContainer.new()
@@ -38,9 +40,12 @@ var _painel := PanelContainer.new()
 var _info := Label.new()
 
 
+var salvamento: Salvamento
+
 func _ready() -> void:
-	var salvamento := Salvamento.new()
-	salvamento.carregar()
+	if salvamento == null:
+		salvamento = Salvamento.new()
+		salvamento.carregar()
 	_inventario = Inventario.new(salvamento)
 	_coleta = float(salvamento.dados.get("coleta", 0.0))
 	_recrutamento = Recrutamento.new(salvamento, _inventario)
@@ -51,8 +56,12 @@ func _ready() -> void:
 	# Texto vetorial nítido; o filtro suave vale só para a interface, não para a pixel art.
 	_interface.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_interface)
-	for c: Dictionary in _recrutamento.colecao():
-		_colecao.adicionar(c.especie)
+	var migrar := not salvamento.dados.has("equipe")
+	_j = Jornada.new(salvamento)
+	if migrar:
+		salvamento.gravar()
+	_colecao.j = _j
+	_recrutamento.j = _j
 	_montar_interface()
 	_definir_topo(true)
 	_aplicar_janela()
@@ -106,6 +115,8 @@ func _botao(rotulo: String, acao: Callable) -> Button:
 func _abrir(secao: String) -> void:
 	var mesma := _painel.visible and _secao == secao
 	_secao = secao
+	if secao == "criaturas":
+		_colecao.mostrar("" if salvamento.pode_gravar else "Modo temporário. O salvamento original está protegido.")
 	_resultado = ""
 	_atualizar_textos()
 	if mesma or not _painel.visible:
@@ -133,7 +144,7 @@ func _atualizar_textos() -> void:
 			_texto.text = "%s\nAgrados: %d" % [_resultado if _resultado else "Quem você quer chamar?", total]
 			for i: int in pendentes.size():
 				var b := Button.new()
-				b.text = "Oferecer agrado a %s" % _recrutamento.nome(pendentes[i])
+				b.text = ("✦ Especial • " if i in _j.d.especiais else "") + "Oferecer agrado a %s" % _recrutamento.nome(pendentes[i])
 				b.focus_mode = Control.FOCUS_NONE
 				b.disabled = total < 1
 				b.add_theme_font_size_override("font_size", 10)
@@ -147,7 +158,7 @@ func _oferecer(indice: int) -> void:
 	var nome := _recrutamento.nome(_recrutamento.encontros()[indice])
 	var capturou := _recrutamento.oferecer(indice)
 	if capturou:
-		_colecao.adicionar(_recrutamento.colecao().back().especie)
+		_colecao.captura(_recrutamento.colecao().back().id_individual)
 	_resultado = "%s entrou para a coleção." % nome if capturou else "%s ainda está desconfiado." % nome
 	_atualizar_textos()
 
@@ -203,13 +214,23 @@ func _definir_topo(ligado: bool) -> void:
 func _process(delta: float) -> void:
 	# Só conta com a viagem em movimento; com o jogo fechado, nada é coletado.
 	if not _mundo.pausado:
+		var anterior := floori(_j.d.km)
+		salvamento.dados.coleta = _coleta
+		salvamento.dados.espera_encontro = _espera
+		_j.avancar(delta * _mundo.multiplicador / 120.0,_inventario,_recrutamento)
+		if anterior != floori(_j.d.km):
+			_atualizar_textos()
+			if _colecao.is_visible_in_tree():
+				_colecao.tick()
 		_coleta += delta
 		if _coleta >= INTERVALO_AGRADO:
 			_coleta -= INTERVALO_AGRADO
+			salvamento.dados.coleta = _coleta
 			_inventario.adicionar(Inventario.AGRADO)
 		_espera += delta
 		if _espera >= INTERVALO_ENCONTRO:
 			_espera = 0.0
+			salvamento.dados.espera_encontro = 0.0
 			_encontrar()
 	if _info.visible:
 		_info.text = "FPS %d | escala %dx | Sempre visível: %s" % [
@@ -276,6 +297,9 @@ func _alternar_duelo() -> void:
 		get_window().size = Vector2i(largura, altura)
 		get_window().position = Vector2i(area.position.x, area.end.y - altura)
 	_duelo = Duelo.new()
-	_duelo.definir_equipe(_colecao.escalacao())
+	_duelo.usar_fichas(_j.equipe.map(func(id):
+		var p: Dictionary = _j.pets[id]
+		return {"id":p.especie,"iv":p.iv,"ev":p.ev}))
+	_duelo.finalizado.connect(_j.resultado)
 	_duelo.sair.connect(_alternar_duelo)
 	add_child(_duelo)

@@ -1,6 +1,8 @@
 extends ColorRect
 ## Arena local com controle manual ou automático. Não lê nem altera o salvamento.
 signal sair
+signal finalizado(motor_atual: Motor)
+var _personalizado := false
 const Motor = preload("res://batalha/motor.gd")
 const Calculo = preload("res://batalha/calculo.gd")
 const LARGURA := 1160.0
@@ -73,8 +75,21 @@ func definir_equipe(ids: Array) -> void:
 	var restantes := _elenco.filter(func(id: String) -> bool: return id not in ids)
 	_elenco = ids + restantes
 
+func usar_fichas(fichas: Array) -> void:
+	definir_equipe(fichas.map(func(f): return motor_linhagem(f.id)))
+	for i in 3:
+		_elenco[i] = fichas[i]
+	_personalizado = true
+
+func motor_linhagem(id: String) -> String:
+	return preload("res://criaturas/catalogo.tres").formas[id].linhagem
+
 func _novo(sortear: bool) -> void:
 	if sortear:
+		if _personalizado:
+			for i in 3:
+				_elenco[i] = motor_linhagem(_elenco[i].id)
+			_personalizado = false
 		_elenco.shuffle()
 	motor = Motor.new(Calculo.new(123))
 	motor.iniciar(_elenco.slice(0, 3), _elenco.slice(3, 6))
@@ -145,7 +160,7 @@ func _carta(i: int, x: int, pos: int) -> void:
 	if f.hp <= 0:
 		_rotulo("Vaga livre", x+14,136,240,40,19,SUAVE)
 		return
-	_rotulo(ICONES[f.id], x+12,119,46,49,32).add_theme_font_override("font", _fonte)
+	_rotulo(ICONES[motor_linhagem(f.id)], x+12,119,46,49,32).add_theme_font_override("font", _fonte)
 	_rotulo(_nome(i), x+62,119,198,25,18)
 	var hp_max: int = f.atributos.hp if f.has("atributos") else f.max
 	_rotulo("%d / %d HP" % [f.hp,hp_max],x+62,144,192,22,14,SUAVE)
@@ -178,6 +193,8 @@ func _agir(cmd: Array) -> void:
 	var antes := motor.eventos.size()
 	if not motor.agir(cmd):
 		return
+	if _personalizado and motor.resultado != "":
+		finalizado.emit(motor)
 	var id: String = cmd[0]
 	var golpes := motor.calculo.dados.golpes
 	if golpes.has(id):

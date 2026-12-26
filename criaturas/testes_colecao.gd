@@ -12,6 +12,8 @@ func _checar(ok: bool, caso: String) -> void:
 
 func _testar() -> void:
 	var cena := Main.new()
+	cena.salvamento = Main.Salvamento.new()
+	cena.salvamento.pode_gravar = false
 	root.add_child(cena)
 	for ligacao: Dictionary in cena.tree_exiting.get_connections():
 		cena.tree_exiting.disconnect(ligacao.callable)
@@ -21,30 +23,75 @@ func _testar() -> void:
 	await process_frame
 	var c := cena._colecao
 	_checar(c.is_visible_in_tree() and not cena._mundo.pausado, "Viagem")
-	_checar(c._ficha.text == "Farolento | Espírito | Atacante misto | Chama Errante", "Ficha")
-	_checar(c._stats.text.begins_with("HP 75"), "HP")
-	for n in c.get_children():
-		_checar(Rect2(Vector2.ZERO,Vector2(960,160)).encloses(n.get_rect()),str(n.get_rect()))
-	c._linhas[3].pressed.emit()
-	c._posicoes[0].pressed.emit()
-	_checar(c.equipe == [1,0,4], "Duplicata bloqueada")
-	c._posicoes[1].pressed.emit()
-	_checar(c.equipe == [1,3,4], "Segundo Musgato")
-	c._posicoes[0].pressed.emit()
-	_checar(c.equipe == [3,1,4], "Inversão")
-	c._abaixo.pressed.emit()
-	c._linhas[6].pressed.emit()
-	c._posicoes[2].pressed.emit()
-	var ids := ["musgato","soprino","marco_lito"]
-	_checar(c.escalacao() == ids, "Reserva")
+	var j := cena._j
+	_checar(c.resumo(j.pets[c.atual]).contains("HP 75"), "Ficha")
+	for i in 7:
+		c.abrir(i)
+		await process_frame
+		for n in c.corpo.get_children():
+			_checar(Rect2(Vector2.ZERO,Vector2(960,160)).encloses(n.get_rect()),str(i)+" "+str(n.get_rect()))
+	c.selecionar("base3")
+	c.posicao(0)
+	_checar(j.equipe == ["base1","base0","base4"],"Duplicata bloqueada")
+	c.posicao(1)
+	_checar(j.equipe == ["base1","base3","base4"],"Segundo Musgato")
+	c.posicao(0)
+	_checar(j.equipe == ["base3","base1","base4"],"Inversão")
+	c.selecionar("base7")
+	c.posicao(2)
+	c.preset("1","salvar")
+	c.selecionar("base2")
+	c.posicao(2)
+	_checar(not j.liberar(["base7"]), "Proteção de time salvo")
+	c.preset("1","usar")
+	_checar(j.equipe == ["base3","base1","base7"],"Reserva")
+	c.apelido("Facho")
+	c.trocar("favorito")
+	_checar(not j.liberar(["base2","base6"]) and j.pets.has("base6"),"Lote protegido")
+	c.busca.text = "facho"
+	c.atualizar()
+	_checar(c.ids == ["base2"],"Busca")
+	c.busca.text = ""
+	for ordem in ["Nome","Potencial","Espécie","HP"]:
+		c.ordem = ordem
+		c.atualizar()
+	c.nota("Primeira estrada")
+	c.selecionar("base6")
+	c.enviar()
+	_checar(j.protegido("base6"),"Expedição")
+	j.d.km = 49.99
+	j.avancar(0.02,cena._inventario,cena._recrutamento)
+	_checar(not j.protegido("base6") and j.d.especiais == [0],"Retorno e especial")
+	j.pets.base0.treino = true
+	_checar(j.consumir("base3","base0","evoluir") == "", "Evolução")
+	j.pets.base5.treino = true
+	_checar(j.consumir("base3","base5","hp") == "" and j.pets.base3.ev.hp == 2,"Treino")
 	cena._abrir("inventario")
 	_checar(not c.visible and cena._texto.visible, "Inventário")
 	cena._abrir("criaturas")
 	cena._alternar_duelo()
-	var v := cena._duelo.motor.visao(0)
-	for i in range(3):
-		_checar(v.pets[i].id == ids[i], "F5")
+	var motor := cena._duelo.motor
+	_checar(motor.visao(0).pets[0].atributos == j.atributos(j.pets.base3),"F5 com EVs")
+	cena._duelo._controle(2)
+	for i in 300:
+		if motor.resultado != "":
+			break
+		cena._duelo._process(1.3)
+	_checar(j.pets.base3.v+j.pets.base3.d == 1,"Estatísticas")
 	cena._alternar_duelo()
-	_checar(c.escalacao() == ids, "Retorno")
+	_checar(j.equipe == ["base3","base1","base7"],"Retorno")
+	c.soltar(["base4","base6"])
+	_checar(j.pets.has("base4") and c.acao.is_valid(),"Confirmação")
+	c.acao.call()
+	var s := Main.Salvamento.new()
+	s.dados = JSON.parse_string(JSON.stringify(j.d))
+	var volta := Main.Jornada.new(s)
+	_checar(volta.pets.size()==4 and volta.equipe==j.equipe and volta.pets.base2.favorito,"Persistência")
+	_checar(volta.atributos(volta.pets.base3)==j.atributos(j.pets.base3),"Recarga")
+	_checar(volta.d.diario.any(func(e): return e.texto=="Primeira estrada"),"Diário")
+	var antigo := Main.Salvamento.new()
+	antigo.dados.colecao = [{"id_individual":"abc","especie":"marco_lito","iv":{},"ev":{}}]
+	var migrado := Main.Jornada.new(antigo)
+	_checar(migrado.pets.size()==9 and migrado.pets.abc.iv.size()==6,"Migração")
 	print("Coleção • %d falhas" % erros)
-	quit(1 if erros else 0)
+	quit(int(erros>0))

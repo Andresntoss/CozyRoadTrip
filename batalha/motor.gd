@@ -224,6 +224,8 @@ func _golpe(id: String, i: int, j: int) -> void:
 	if r.real > 0:
 		eventos.append({"dano": r.real, "critico": r.critico})
 		_vida(j, -r.real)
+		if alvo.hp == 0:
+			eventos.append({"nocaute":i})
 		_vida(i, -r.recuo)
 		_vida(i if u.frente else _par(i), r.cura)
 		if alvo.frente and alvo.passiva == "rede_micelial" and calculo.rng.randf() < calculo.cfg.chance_esporos:

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Salvamento único e versionado. Cada módulo usa a própria seção; as demais são preservadas.
 
-const VERSAO := 1
+const VERSAO := 2
 const CAMINHO := "user://salvamento.json"
 
 var dados: Dictionary = {"versao": VERSAO}
@@ -18,6 +18,13 @@ func carregar() -> void:
 		pode_gravar = DirAccess.copy_absolute(CAMINHO, CAMINHO + ".corrompido") == OK
 		return
 	pode_gravar = int(lido["versao"]) <= VERSAO
+	if int(lido.versao) < VERSAO:
+		var backup := CAMINHO + ".v1.bak"
+		if not FileAccess.file_exists(backup) and DirAccess.copy_absolute(CAMINHO,backup) != OK:
+			pode_gravar = false
+			push_error("Falha no backup. O salvamento original foi preservado.")
+			return
+		lido.versao = VERSAO
 	dados = lido
 
 
@@ -32,3 +39,4 @@ func gravar() -> void:
 	arquivo.store_string(JSON.stringify(dados, "\t"))
 	arquivo.close()
 	DirAccess.rename_absolute(CAMINHO + ".tmp", CAMINHO)
+
