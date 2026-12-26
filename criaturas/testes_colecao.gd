@@ -65,7 +65,7 @@ func _testar() -> void:
 	_checar(j.protegido("base6"),"Expedição")
 	j.d.km = 49.99
 	j.avancar(0.02,cena._inventario,cena._recrutamento)
-	_checar(not j.protegido("base6") and j.d.especiais == [0],"Retorno e especial")
+	_checar(not j.protegido("base6") and j.d.encontros.back().especial,"Retorno e especial")
 	j.pets.base0.treino = true
 	_checar(j.consumir("base3","base0","evoluir") == "", "Evolução")
 	j.pets.base5.treino = true

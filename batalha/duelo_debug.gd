@@ -2,6 +2,25 @@ extends ColorRect
 ## Arena local com controle manual ou automático. Não lê nem altera o salvamento.
 signal sair
 signal finalizado(motor_atual: Motor)
+var selvagem := false
+var confirmar_fuga := false
+var brilhos := []
+
+func grupo(membros: Array) -> void:
+	selvagem = true
+	_modo = 1
+	for i in 3:
+		_elenco[i+3] = membros[i]
+		if membros[i].shiny:
+			brilhos.append(i+3)
+
+func pedir_saida() -> void:
+	if selvagem and motor.resultado == "":
+		confirmar_fuga = not confirmar_fuga
+		_mostrar()
+	else:
+		sair.emit()
+
 var _personalizado := false
 const Motor = preload("res://batalha/motor.gd")
 const Calculo = preload("res://batalha/calculo.gd")
@@ -35,7 +54,7 @@ func _automatico() -> bool:
 	return _vez >= 0 and (_modo == 2 or (_modo == 1 and _vez >= 3))
 
 func _process(delta: float) -> void:
-	if not visible or not _automatico():
+	if confirmar_fuga or not visible or not _automatico():
 		return
 	_tempo += delta * _ritmo
 	if _tempo >= 1.2:
@@ -142,7 +161,7 @@ func _botao(txt: String, x: int, y: int, w: int, h: int, acao: Callable,
 func _nome(i: int) -> String:
 	if not _estado.pets.has(i):
 		return "Oculta"
-	return motor.calculo.dados.formas[_estado.pets[i].id].nome
+	return ("✦ " if i in brilhos else "") + motor.calculo.dados.formas[_estado.pets[i].id].nome
 
 func _carta(i: int, x: int, pos: int) -> void:
 	var f: Dictionary = _estado.pets[i]
@@ -235,8 +254,15 @@ func _mostrar() -> void:
 	else:
 		titulo = LADOS[lado] + ("   /   Entrada da reserva" if entrada else "   /   Vez de " + _nome(_vez))
 	_rotulo(titulo,315,6,455,43,22,CORES[lado] if not fim else OURO)
-	_botao("Sortear equipes",785,9,180,36,_novo.bind(true))
-	_botao("Fugir   ·   Esc",975,9,167,36,sair.emit,CORES[1])
+	if not selvagem:
+		_botao("Sortear equipes",785,9,180,36,_novo.bind(true))
+	if not fim:
+		_botao("Cancelar" if confirmar_fuga else "Fugir   ·   Esc",975,9,167,36,pedir_saida,CORES[1])
+	if confirmar_fuga:
+		_rotulo("Fugir encerra este encontro sem captura.",320,147,670,50,22,OURO)
+		_botao("Continuar",350,235,220,54,pedir_saida)
+		_botao("Confirmar fuga",590,235,220,54,sair.emit,CORES[1])
+		return
 	for t in range(2):
 		var equipe: Array = _estado.times[t]
 		var r: int = equipe[2]
@@ -251,13 +277,16 @@ func _mostrar() -> void:
 	resumo.mouse_filter = Control.MOUSE_FILTER_STOP
 	resumo.tooltip_text = _nota
 	if fim:
+		if selvagem:
+			_botao("Recrutar" if motor.resultado == "a" else "Voltar à viagem",440,322,280,54,sair.emit,OURO)
+			return
 		_botao("Revanche",350,322,220,54,_novo.bind(false),OURO)
 		_botao("Voltar ao carro",590,322,220,54,sair.emit)
 		return
-	for k in range(3):
+	for k in range(1 if selvagem else 0,3):
 		_botao(["Dois jogadores", "Contra IA", "Automático"][k],18+k*169,438,162,34,_controle.bind(k),TEXTO,k == _modo)
 	_botao("%dx" % _ritmo,530,438,74,34,_velocidade)
-	_rotulo("F5  ·  Voltar ao carro",630,438,500,34,14,SUAVE)
+	_rotulo("✦ Shiny   /   Esc para fugir" if selvagem else "F5  ·  Voltar ao carro",630,438,500,34,14,SUAVE)
 	if _automatico():
 		_rotulo("A IA escolhe a ação de " + _nome(_vez),18,306,1100,46,21,CORES[lado])
 		return

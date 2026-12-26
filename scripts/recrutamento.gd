@@ -1,14 +1,10 @@
 extends RefCounted
-## Encontros reservados, captura e coleção. Provisório: o sorteio e a coleção
-## são da frente Criaturas pelo CONTRATO.md. O catálogo dela é apenas lido.
 
 const Salvamento := preload("res://scripts/salvamento.gd")
 const Inventario := preload("res://scripts/inventario.gd")
 const Catalogo := preload("res://criaturas/catalogo.gd")
-const CHANCE := 0.6
+const CHANCE := 0.2
 const LIMITE := 3
-const TIPOS: Dictionary = {"agua": "Água", "fogo": "Fogo", "terra": "Terra", "ar": "Ar",
-	"natureza": "Natureza", "artificial": "Artificial", "espirito": "Espírito"}
 
 const Jornada = preload("res://criaturas/jornada.gd")
 var j: Jornada
@@ -33,47 +29,65 @@ func colecao() -> Array:
 	return _salvamento.dados["colecao"]
 
 
-## Sorteia uma forma básica. Retorna false se a reserva estiver cheia.
-func encontrar() -> bool:
+func carregar(jornada: Jornada) -> void:
+	j = jornada
+	var antigos: Array = j.d.get("especiais",[]).map(func(i): return int(i))
+	for i in encontros().size():
+		if encontros()[i] is String:
+			encontros()[i] = _grupo(i in antigos,encontros()[i])
+		var g: Dictionary = encontros()[i]
+		for p: Dictionary in g.membros:
+			for a: String in p.iv:
+				p.iv[a] = int(p.iv[a])
+	j.d.erase("especiais")
+
+func _grupo(especial: bool, primeiro := "") -> Dictionary:
+	var opcoes := catalogo.formas.keys().filter(func(id): return catalogo.formas[id].linhagem == id and id != primeiro)
+	opcoes.shuffle()
+	if primeiro:
+		opcoes.push_front(primeiro)
+	var membros := []
+	for id: String in opcoes.slice(0,3):
+		var iv := {}
+		for a: String in Jornada.ATR:
+			iv[a] = j.rng.randi_range(0,j.calc.cfg.iv_max)
+		membros.append({"id":id,"iv":iv,"shiny":j.rng.randi_range(1,32 if especial else 512)==1,"tentou":false})
+		j.visto(id)
+	return {"especial":especial,"membros":membros,"venceu":false}
+
+func encontrar(especial := false) -> bool:
 	if encontros().size() >= LIMITE:
 		return false
-	var basicas := catalogo.formas.keys().filter(
-		func(id: String) -> bool: return catalogo.formas[id].linhagem == id)
-	encontros().append(basicas.pick_random())
-	if j:
-		j.visto(encontros().back())
+	encontros().append(_grupo(especial))
 	_salvamento.gravar()
 	return true
 
+func concluir(i: int, venceu: bool) -> void:
+	if venceu:
+		encontros()[i].venceu = true
+	else:
+		encontros().remove_at(i)
+	_salvamento.gravar()
 
-## Gasta 1 agrado. Na falha, o encontro continua reservado.
-func oferecer(indice: int) -> bool:
-	if indice < 0 or indice >= encontros().size() or _inventario.quantidade(Inventario.AGRADO) < 1:
+func pode_oferecer(i: int, k: int) -> bool:
+	return i >= 0 and i < encontros().size() and encontros()[i].venceu and k >= 0 and k < 3 and not encontros()[i].membros[k].tentou and _inventario.quantidade(Inventario.AGRADO) > 0
+
+func oferecer(i: int, k: int) -> bool:
+	if not pode_oferecer(i,k):
 		return false
-	var capturou := randf() < CHANCE
-	if capturou:
-		colecao().append({"id_individual": "%d-%d" % [Time.get_unix_time_from_system(), randi()],
-			"especie": encontros().pop_at(indice), "apelido": "", "favorito": false,
-			"shiny": false, "iv": {}, "ev": {}})
-		if j:
-			j.capturar(colecao().back(),indice in j.d.especiais)
-			j.d.especiais.erase(indice)
-			for k in j.d.especiais.size():
-				if j.d.especiais[k] > indice:
-					j.d.especiais[k] -= 1
-	_inventario.consumir(Inventario.AGRADO) # grava tudo de uma vez
-	return capturou
+	var g: Dictionary = encontros()[i]
+	var membro: Dictionary = g.membros[k]
+	membro.tentou = true
+	var sucesso := j.rng.randf() < CHANCE
+	if sucesso:
+		var p := {"id_individual":"%d-%d" % [Time.get_unix_time_from_system(),randi()],
+			"especie":membro.id,"shiny":membro.shiny,"iv":membro.iv.duplicate()}
+		colecao().append(p)
+		j.capturar(p,g.especial)
+	if g.membros.all(func(m): return m.tentou):
+		encontros().remove_at(i)
+	_inventario.consumir(Inventario.AGRADO)
+	return sucesso
 
-
-func nome(id: String) -> String:
-	return catalogo.formas.get(id, {}).get("nome", id)
-
-
-func descricao(id: String) -> String:
-	var f: Dictionary = catalogo.formas.get(id, {})
-	if f.is_empty():
-		return id
-	var b: Dictionary = f.base
-	return "%s | %s | %s | %s\nHP %d  ATK %d  DEF %d  SP.ATK %d  SP.DEF %d  SPD %d" % [
-		f.nome, TIPOS.get(f.tipo, f.tipo), f.arquetipo, catalogo.passivas[f.passiva].nome,
-		b.hp, b.atk, b.def, b.sp_atk, b.sp_def, b.spd]
+func nome(m: Dictionary) -> String:
+	return ("✦ " if m.shiny else "") + catalogo.formas[m.id].nome

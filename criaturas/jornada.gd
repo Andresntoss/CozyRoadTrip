@@ -16,7 +16,7 @@ var rng := RandomNumberGenerator.new()
 func _init(s: RefCounted) -> void:
 	save = s
 	d = s.dados
-	d.merge({"colecao":[],"km":0.0,"diario":[],"dex":{},"times":{},"recordes":{},"especiais":[],"vitorias":0})
+	d.merge({"colecao":[],"km":0.0,"diario":[],"dex":{},"times":{},"recordes":{},"vitorias":0})
 	if not d.has("equipe"):
 		var iniciais := []
 		for i in INICIAIS.size():
@@ -26,13 +26,10 @@ func _init(s: RefCounted) -> void:
 		logar("Viagem","Início da jornada • " + ROTA)
 		logar("Equipe","Primeira equipe • Soprino, Musgato e Marécula")
 	equipe = d.equipe
-	d.especiais = d.especiais.map(func(i): return int(i))
 	for p: Dictionary in d.colecao:
 		preparar(p)
 		if not d.dex.has(p.especie) or d.dex[p.especie] == "Vista":
 			d.dex[p.especie] = "Obtida"
-	for id: String in d.get("encontros",[]):
-		visto(id)
 
 func preparar(p: Dictionary) -> void:
 	p.merge({"apelido":"","favorito":false,"treino":false,"iv":{},"ev":{},"shiny":false,"origem":"Anterior","data":"","km":0,"afeto":0,"v":0,"d":0,"ko":0,"volta":0})
@@ -63,7 +60,6 @@ func capturar(p: Dictionary, especial: bool) -> void:
 	p.origem = ROTA
 	p.data = Time.get_date_string_from_system()
 	p.km = int(d.km)
-	p.shiny = rng.randi_range(1,32 if especial else 512) == 1
 	preparar(p)
 	if p.shiny or especial or d.dex.get(p.especie) != "Capturada":
 		logar("Captura", ("Shiny • " if p.shiny else "") + ("Encontro especial • " if especial else "") + nome(p))
@@ -150,11 +146,8 @@ func avancar(km: float, inv: RefCounted, recruta: RefCounted) -> void:
 		var amigo: Dictionary = pets[equipe[0]]
 		logar("Viagem",nome(amigo) + " trouxe um presente.")
 		inv.adicionar(inv.AGRADO,2 if amigo.afeto >= 50 else 1)
-	if fim % ESPECIAL == 0 and recruta.encontrar():
-		var especie: String = d.encontros.back()
-		d.especiais.append(d.encontros.size()-1)
-		visto(especie)
-		logar("Viagem","Encontro especial • " + CAT.formas[especie].nome)
+	if fim % ESPECIAL == 0 and recruta.encontrar(true):
+		logar("Viagem","Encontro especial • " + ", ".join(d.encontros.back().membros.map(recruta.nome)))
 	if fim in [1,10,50] or fim % 100 == 0:
 		logar("Conquista","Percorreu %d km" % fim)
 	save.gravar()

@@ -31,25 +31,72 @@ func _testar() -> void:
 	_tecla(KEY_F7)
 	_verificar(r.encontros().size() == 1 and jogo._botao_encontro.visible, "F7")
 	jogo._botao_encontro.pressed.emit()
-	_verificar(jogo._ofertas.get_child(0).disabled, "Sem agrado")
-	_tecla(KEY_F7)
-	_tecla(KEY_F7)
-	_tecla(KEY_F7)
-	_verificar(r.encontros().size() == 3 and jogo._resultado.contains("cheia"), "Limite")
-	seed(42)
-	for i in range(20):
-		_tecla(KEY_F6)
-		jogo._ofertas.get_child(0).pressed.emit()
-		_verificar(jogo._inventario.quantidade(Main.Inventario.AGRADO) == 0, "Consumo")
-		if r.colecao().size() > inicial:
+	_verificar(not r.pode_oferecer(0,0),"Sem vitória")
+	var grupo: Dictionary = r.encontros()[0]
+	var especies := {}
+	for m: Dictionary in grupo.membros:
+		especies[m.id] = true
+	_verificar(especies.size()==3,"Três espécies")
+	grupo.membros[0].shiny = true
+	jogo._ofertas.get_child(0).pressed.emit()
+	_verificar(jogo._duelo.selvagem and jogo._duelo._nome(3).begins_with("✦"),"Batalha shiny")
+	_tecla(KEY_ESCAPE)
+	_verificar(jogo._duelo.confirmar_fuga,"Confirmar fuga")
+	_tecla(KEY_ESCAPE)
+	_verificar(not jogo._duelo.confirmar_fuga,"Cancelar fuga")
+	_tecla(KEY_F5)
+	jogo._duelo.sair.emit()
+	_verificar(r.encontros().is_empty(),"Fuga")
+	jogo._espera = 0
+	jogo._process(599.0)
+	_verificar(r.encontros().is_empty(),"Antes dos 10 minutos")
+	jogo._process(1.0)
+	_verificar(r.encontros().size()==1,"Encontro aos 10 minutos")
+	# Confronto completo contra IA.
+	jogo._escolher_grupo(0)
+	jogo._duelo._controle(2)
+	for passo in 300:
+		if jogo._duelo.motor.resultado != "":
 			break
-	_verificar(r.encontros().size() == 2 and jogo._j.pets.size() == inicial+1, "Captura")
+		jogo._duelo._process(1.3)
+	var venceu := jogo._duelo.motor.resultado == "a"
+	_verificar(jogo._duelo.motor.resultado != "","Fim")
+	_tecla(KEY_ESCAPE)
+	_verificar(r.encontros().size()==int(venceu),"Resultado")
+	if not venceu:
+		r.encontrar()
+		r.concluir(0,true)
+		jogo._escolher_grupo(0)
+	jogo._inventario.consumir(Main.Inventario.AGRADO,jogo._inventario.quantidade(Main.Inventario.AGRADO))
+	_verificar(jogo._ofertas.get_child(0).disabled,"Guardar sem agrado")
+	for i in 3:
+		_tecla(KEY_F6)
+	var m: Dictionary = r.encontros()[0].membros[0]
+	m.shiny = true
+	var original := m.duplicate(true)
+	for s in 100:
+		jogo._j.rng.seed = s
+		if jogo._j.rng.randf() < r.CHANCE:
+			jogo._j.rng.seed = s
+			break
+	jogo._ofertas.get_child(0).pressed.emit()
+	_verificar(r.colecao().size()==inicial+1 and r.colecao().back().iv==original.iv and r.colecao().back().shiny,"Captura e IV")
+	jogo._oferecer(0)
+	_verificar(jogo._inventario.quantidade(Main.Inventario.AGRADO)==2,"Sem repetir")
+	jogo._selecionar_grupo(-1)
+	jogo._escolher_grupo(0)
+	jogo._oferecer(1)
+	jogo._oferecer(2)
+	_verificar(r.encontros().is_empty(),"Grupo concluído")
+	_tecla(KEY_F7)
+	_tecla(KEY_F7)
+	_tecla(KEY_F7)
+	_tecla(KEY_F7)
+	_verificar(r.encontros().size()==3 and jogo._resultado.contains("cheia"),"Limite")
 	_tecla(KEY_F5)
 	_tecla(KEY_F7)
-	_verificar(r.encontros().size() == 2, "F7 bloqueado no duelo")
+	_verificar(r.encontros().size()==3,"F7 bloqueado no duelo")
 	_tecla(KEY_ESCAPE)
-	jogo._process(Main.INTERVALO_ENCONTRO)
-	_verificar(r.encontros().size() == 3, "Encontro automático")
 	var hud := jogo._hud
 	_verificar(hud.velocidade.text.contains("60 km/h"),"Velocidade inicial")
 	hud.velocidade.pressed.emit()

@@ -11,7 +11,7 @@ const Inventario := preload("res://scripts/inventario.gd")
 const Recrutamento := preload("res://scripts/recrutamento.gd")
 ## Segundos de viagem. Valores de teste.
 const INTERVALO_AGRADO := 360.0
-const INTERVALO_ENCONTRO := 2400.0
+const INTERVALO_ENCONTRO := 600.0
 const ALTURA_PAINEL := 160
 const VELOCIDADES: Array[float] = [2.0, 3.0, 1.0] # média, bônus, lenta
 
@@ -22,6 +22,9 @@ var _inventario: Inventario
 var _coleta := 0.0
 var _recrutamento: Recrutamento
 var _espera := 0.0
+var _grupo := -1
+var _batalha := -1
+var _descartar := false
 var _resultado := ""
 const Jornada = preload("res://criaturas/jornada.gd")
 var _j: Jornada
@@ -57,12 +60,13 @@ func _ready() -> void:
 	# Texto vetorial nítido; o filtro suave vale só para a interface, não para a pixel art.
 	_interface.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_interface)
-	var migrar := not salvamento.dados.has("equipe")
+	var migrar := not salvamento.dados.has("equipe") or salvamento.dados.has("especiais")
 	_j = Jornada.new(salvamento)
+	_recrutamento.carregar(_j)
+	_espera = minf(_espera,INTERVALO_ENCONTRO)
 	if migrar:
 		salvamento.gravar()
 	_colecao.j = _j
-	_recrutamento.j = _j
 	_montar_interface()
 	_definir_topo(true)
 	_aplicar_janela()
@@ -120,6 +124,8 @@ func _botao(rotulo: String, acao: Callable) -> Button:
 func _abrir(secao: String) -> void:
 	var mesma := _painel.visible and _secao == secao
 	_secao = secao
+	_grupo = -1
+	_descartar = false
 	if secao in ["criaturas","viagem","diario"]:
 		_colecao.secao = secao
 		_colecao.mostrar("" if salvamento.pode_gravar else "Modo temporário. O salvamento original está protegido.")
@@ -147,27 +153,73 @@ func _atualizar_textos() -> void:
 		"inventario":
 			_texto.text = "%s: %d" % [Inventario.NOMES[Inventario.AGRADO], total]
 		"encontro":
-			_texto.text = "%s\nAgrados: %d" % [_resultado if _resultado else "Quem você quer chamar?", total]
-			for i: int in pendentes.size():
-				var b := Button.new()
-				b.text = ("✦ Especial • " if i in _j.d.especiais else "") + "Oferecer agrado a %s" % _recrutamento.nome(pendentes[i])
-				b.focus_mode = Control.FOCUS_NONE
-				b.disabled = total < 1
-				b.add_theme_font_size_override("font_size", 10)
-				b.pressed.connect(_oferecer.bind(i))
-				_ofertas.add_child(b)
+			_menu_encontro(pendentes,total)
 
+func _opcao(txt: String,acao: Callable,ativo := true) -> void:
+	var b := Button.new()
+	b.text = txt
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = not ativo
+	b.add_theme_font_size_override("font_size",10)
+	b.pressed.connect(acao)
+	_ofertas.add_child(b)
 
-func _oferecer(indice: int) -> void:
-	if _inventario.quantidade(Inventario.AGRADO) < 1 or indice >= _recrutamento.encontros().size():
-		return
-	var nome := _recrutamento.nome(_recrutamento.encontros()[indice])
-	var capturou := _recrutamento.oferecer(indice)
-	if capturou:
-		_colecao.captura(_recrutamento.colecao().back().id_individual)
-	_resultado = "%s entrou para a coleção." % nome if capturou else "%s ainda está desconfiado." % nome
+func _selecionar_grupo(i: int, msg := "") -> void:
+	_grupo = i
+	_resultado = msg
+	_descartar = false
 	_atualizar_textos()
 
+func _menu_encontro(grupos: Array,total: int) -> void:
+	_texto.text = _resultado + "\nAgrados • %d\n" % total
+	if _grupo < 0 or _grupo >= grupos.size():
+		_grupo = -1
+		for i in grupos.size():
+			var g: Dictionary = grupos[i]
+			_texto.text += "\n%d   %s   %s" % [i+1,"Especial" if g.especial else "Comum",", ".join(g.membros.map(_recrutamento.nome))]
+			_opcao(("Recrutar" if g.venceu else "Batalhar")+" • %d" % (i+1),_escolher_grupo.bind(i))
+		return
+	var grupo: Dictionary = grupos[_grupo]
+	if _descartar:
+		_texto.text = "Dispensar o grupo? As tentativas restantes serão perdidas."
+		_opcao("Cancelar",_selecionar_grupo.bind(_grupo))
+		_opcao("Dispensar",_dispensar)
+		return
+	_texto.text += "Uma tentativa por criatura • 1 agrado • 20% de chance\nVolte depois para usar as tentativas restantes."
+	for k in 3:
+		var m: Dictionary = grupo.membros[k]
+		_opcao(_recrutamento.nome(m)+(" • usada" if m.tentou else ""),_oferecer.bind(k),not m.tentou and total>0)
+	_opcao("Guardar",_selecionar_grupo.bind(-1))
+	_opcao("Dispensar…",func(): _descartar = true; _atualizar_textos())
+
+func _dispensar() -> void:
+	_recrutamento.concluir(_grupo,false)
+	_selecionar_grupo(-1,"Grupo dispensado.")
+
+func _escolher_grupo(i: int) -> void:
+	if _recrutamento.encontros()[i].venceu:
+		_selecionar_grupo(i)
+	else:
+		_batalha = i
+		_alternar_duelo()
+
+func _oferecer(k: int) -> void:
+	if not _recrutamento.pode_oferecer(_grupo,k):
+		return
+	var nome := _recrutamento.nome(_recrutamento.encontros()[_grupo].membros[k])
+	var antes := _recrutamento.encontros().size()
+	var capturou := _recrutamento.oferecer(_grupo,k)
+	if capturou:
+		_colecao.captura(_recrutamento.colecao().back().id_individual)
+	if antes > _recrutamento.encontros().size():
+		_grupo = -1
+	_resultado = nome + (" entrou para a coleção." if capturou else " fugiu.")
+	_atualizar_textos()
+
+func _fim_batalha(motor: RefCounted) -> void:
+	if _batalha >= 0:
+		_recrutamento.concluir(_batalha,motor.resultado == "a")
+	_j.resultado(motor)
 
 ## A base da janela fica presa no topo da barra de tarefas; o painel cresce para cima.
 func _aplicar_janela() -> void:
@@ -275,7 +327,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if tecla.keycode == KEY_F5 or (_duelo != null and tecla.keycode == KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
-		_alternar_duelo()
+		if _duelo != null:
+			_duelo.pedir_saida()
+		else:
+			_alternar_duelo()
 		return
 	if _duelo != null:
 		return
@@ -287,7 +342,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F7:
 			if _recrutamento.encontros().size() >= Recrutamento.LIMITE:
 				_secao = "encontro"
-				_resultado = "Reserva cheia. Recrute uma criatura para liberar espaço."
+				_grupo = -1
+				_descartar = false
+				_resultado = "Reserva cheia. Finalize um grupo para liberar espaço."
 				_atualizar_textos()
 				if not _painel.visible:
 					_alternar_painel()
@@ -307,6 +364,15 @@ func _encontrar() -> void:
 
 func _alternar_duelo() -> void:
 	if _duelo != null:
+		if _batalha >= 0:
+			var resultado := _duelo.motor.resultado
+			if resultado == "":
+				_recrutamento.concluir(_batalha,false)
+			_grupo = _batalha if resultado == "a" else -1
+			_resultado = "Vitória! Escolha quem recrutar." if resultado == "a" else "Encontro encerrado sem captura."
+			_batalha = -1
+			_painel.show()
+			_atualizar_textos()
 		_duelo.hide()
 		_duelo.queue_free()
 		_duelo = null
@@ -330,6 +396,8 @@ func _alternar_duelo() -> void:
 	_duelo.usar_fichas(_j.equipe.map(func(id):
 		var p: Dictionary = _j.pets[id]
 		return {"id":p.especie,"iv":p.iv,"ev":p.ev}))
-	_duelo.finalizado.connect(_j.resultado)
+	if _batalha >= 0:
+		_duelo.grupo(_recrutamento.encontros()[_batalha].membros)
+	_duelo.finalizado.connect(_fim_batalha)
 	_duelo.sair.connect(_alternar_duelo)
 	add_child(_duelo)
