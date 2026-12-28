@@ -30,7 +30,7 @@ func estrada(_mundo: World, aberto: bool) -> void:
 func duelo() -> void:
 	var area := DisplayServer.screen_get_usable_rect(DisplayServer.get_primary_screen())
 	var largura := maxi(1, area.size.x)
-	var altura := mini(area.size.y, ceili(Duelo.ALTURA * minf(1.35, largura / Duelo.LARGURA)))
+	var altura := mini(area.size.y, ceili(Duelo.ALTURA * (largura / Duelo.LARGURA)))
 	if altura > 0:
 		_janela.size = Vector2i(largura, altura)
 		_janela.position = Vector2i(area.position.x, area.end.y - altura)

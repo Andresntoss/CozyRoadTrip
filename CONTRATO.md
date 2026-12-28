@@ -1,8 +1,8 @@
 # Cozy Roadtrip • Contrato de integração
 
-**Revisão 06 · 28/12/2026 · 0.0.10** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
+**Revisão 07 · 28/12/2026 · 0.0.11** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
 
-Este documento descreve a organização modular da 0.0.10 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
+Este documento descreve a organização modular da 0.0.11 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
 
 Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da aprovação de André. Manter a lógica de combate independente da interface. Usar sinais para eventos e chamadas diretas para consultas.
 
@@ -24,12 +24,13 @@ Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da apr
 | [colecao.gd](criaturas/colecao.gd) | Apresenta as seis abas de Criaturas e os painéis independentes Viagem e Diário |
 | [catalogo.tres](criaturas/catalogo.tres) | Define formas, linhagens, golpes, passivas e a matriz elemental por IDs estáveis |
 | [motor.gd](batalha/motor.gd), [calculo.gd](batalha/calculo.gd) e [ia.gd](batalha/ia.gd) | Resolvem o combate sem depender da janela. O [perfil](batalha/balanceamento.tres) centraliza os parâmetros globais |
+| [palco.gd](batalha/palco.gd) | Desenha a estrada, recorta as 14 poses em memória e controla sombras e animações da batalha |
 | [duelo_debug.gd](batalha/duelo_debug.gd) | Apresenta o duelo local e o selvagem. Emite `finalizado(motor_atual)` para a equipe personalizada e `sair` ao retornar |
 | [salvamento.gd](scripts/salvamento.gd) | Carrega e grava o único arquivo versionado do jogo |
 
 ## Janela e controles
 
-Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Compatibility e limite de 30 FPS. A faixa da estrada tem 135 px internos de altura. A largura acompanha a tela. Painéis acrescentam 160 px internos acima da estrada. A coleção usa 960 × 160 como referência e reduz a escala em janelas estreitas. O duelo usa uma área de referência de 1160 × 476.
+Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Compatibility e limite de 30 FPS. A faixa da estrada tem 135 px internos de altura. A largura acompanha a tela. Painéis acrescentam 160 px internos acima da estrada. A coleção usa 960 × 160 como referência e reduz a escala em janelas estreitas. O duelo usa uma área de referência de 1344 × 756.
 
 | Controle | Ação |
 |---|---|
@@ -85,4 +86,4 @@ godot --headless --script batalha/testes_ia.gd
 - Testar reserva cheia, pausa, marco especial, fuga, captura sem saldo e repetição da mesma tentativa.
 - Verificar em disco a migração e a reabertura com grupo vencido e tentativas parciais.
 - Comparar a sequência de eventos em 1×, 2× e 4× com a mesma semente, perfil e ações. O teto de passos dos testes detecta impasses e não define o vencedor.
-- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.10 foram executados com Godot 4.8.
+- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.11 foram executados com Godot 4.8.

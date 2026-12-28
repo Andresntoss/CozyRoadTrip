@@ -54,6 +54,12 @@ func _teste() -> void:
 	_verificar(cena._mundo.pausado and not cena._mundo.visible, "viagem")
 	print("arena ", d.size, " viewport ", root.size)
 	_verificar(d.size.x > 0 and d._tela.scale.x > 0, "dimensão")
+	_verificar(d._palco.atores.size()==4,"Quatro criaturas em campo")
+	var esperados := [Rect2(556,551,254,67),Rect2(823,551,250,67),Rect2(556,630,254,67),Rect2(823,630,250,67),Rect2(1107,551,218,35),Rect2(1107,597,218,35),Rect2(1107,643,218,35),Rect2(949,9,111,34)]
+	for b in d._tela.get_children():
+		if b is Button:
+			esperados.erase(b.get_rect())
+	_verificar(esperados.is_empty(),"Botões fora da referência "+str(esperados))
 	_clicar("Rajada")
 	_verificar(d._selecionado == "13","seleção")
 	_clicar("")

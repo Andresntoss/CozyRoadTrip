@@ -1,6 +1,6 @@
 # Cozy Roadtrip • Decisões
 
-**Revisão 06 · 28/12/2026 · 0.0.10** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
+**Revisão 07 · 28/12/2026 · 0.0.11** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
 
 André define a direção do projeto. Esta revisão registra o escopo do protótipo. A chance de captura de **20% por criatura está aprovada**. Os intervalos de **6 minutos por agrado** e **10 minutos por encontro comum** são provisórios e servem apenas para testes. Só devem ser tratados como definitivos após aprovação explícita de André.
 
@@ -26,9 +26,13 @@ O formato principal é Desktop Companion. Reavaliar um jogo tradicional somente 
 | Arte substituível sem refazer o código | As imagens atuais (geradas no Gemini) são provisórias |
 | Passageiros visuais adiados | Validar a coleção antes de desenhar passageiros |
 
-## Estado da versão 0.0.10
+## Estado da versão 0.0.11
 
 A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem e restaura a pausa anterior ao sair. O jogador pode deixar encontros reservados sem prazo. Não há progresso com o aplicativo fechado.
+
+### Duelo na estrada
+
+A interface segue a referência de 1344 × 756 com quatro golpes em duas colunas e ações à direita. A equipe A aparece de costas, a B de frente. Cada criatura tem sombra e pode ser selecionada pelo desenho ou pelo cartão. Provisoriamente, as evoluções usam a pose da linhagem ampliada em 15%.
 
 ### Tráfego ambiental
 
@@ -100,7 +104,7 @@ A fadiga existe para impedir duelos infinitos. A meta de duração é de até 16
 
 ### Tipos e efetividade
 
-Matriz da versão 0.0.10. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
+Matriz da versão 0.0.11. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
 
 | Tipo | Abrangência | Forte contra | Fraco contra |
 |---|---|---|---|

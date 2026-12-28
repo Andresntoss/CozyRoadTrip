@@ -24,10 +24,10 @@ func pedir_saida() -> void:
 var _personalizado := false
 const Motor = preload("res://batalha/motor.gd")
 const Calculo = preload("res://batalha/calculo.gd")
-const LARGURA := 1160.0
-const ALTURA := 476.0
-const ICONES := {"marecula":"🐌", "cinzeiro":"🦉", "marco_lito":"🗿",
-	"soprino":"🐿", "musgato":"🐱", "ferruxo":"🐶", "farolento":"🏮"}
+const LARGURA := 1344.0
+const ALTURA := 756.0
+const Palco = preload("res://batalha/palco.gd")
+var _palco: Palco
 const LADOS := ["Equipe A", "Equipe B"]
 const CORES := [Color("71e1bf"), Color("ffae89")]
 const OURO := Color("ffda87")
@@ -42,7 +42,7 @@ var _elenco := ["soprino", "musgato", "marecula", "cinzeiro", "ferruxo", "farole
 var _estado: Dictionary
 var _vez: int
 var _acoes: Array
-var _fonte := SystemFont.new()
+
 
 const IA = preload("res://batalha/ia.gd")
 var _ia := IA.new()
@@ -76,7 +76,7 @@ func _ready() -> void:
 	color = FUNDO
 	get_window().size_changed.connect(_dimensionar)
 	_dimensionar()
-	_fonte.font_names = PackedStringArray(["Segoe UI Emoji", "Noto Color Emoji", "Apple Color Emoji"])
+	_tela.size = Vector2(LARGURA,ALTURA)
 	add_child(_tela)
 	resized.connect(_ajustar)
 	_ajustar()
@@ -148,7 +148,7 @@ func _botao(txt: String, x: int, y: int, w: int, h: int, acao: Callable,
 	b.add_theme_color_override("font_color", tom)
 	b.add_theme_color_override("font_hover_color", OURO)
 	b.add_theme_color_override("font_disabled_color", SUAVE.darkened(0.32))
-	b.add_theme_stylebox_override("normal", _estilo(Color("284152"), OURO if marcado else Color.TRANSPARENT))
+	b.add_theme_stylebox_override("normal", _estilo(Color("365266"), OURO if marcado else Color("7392a6")))
 	b.add_theme_stylebox_override("hover", _estilo(Color("35566a"), OURO))
 	b.add_theme_stylebox_override("pressed", _estilo(Color("416074")))
 	b.add_theme_stylebox_override("disabled", _estilo(Color("192b39")))
@@ -156,6 +156,7 @@ func _botao(txt: String, x: int, y: int, w: int, h: int, acao: Callable,
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.pressed.connect(acao)
 	_tela.add_child(b)
+	b.size = Vector2(w,h)
 	return b
 
 func _nome(i: int) -> String:
@@ -163,33 +164,52 @@ func _nome(i: int) -> String:
 		return "Oculta"
 	return ("✦ " if i in brilhos else "") + motor.calculo.dados.formas[_estado.pets[i].id].nome
 
-func _carta(i: int, x: int, pos: int) -> void:
+func _painel(x:int,y:int,w:int,h:int) -> void:
+	var painel := Panel.new()
+	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	painel.add_theme_stylebox_override("panel",_estilo(Color("1e2e3c"),Color("678296")))
+	painel.position = Vector2(x,y)
+	painel.size = Vector2(w,h)
+	_tela.add_child(painel)
+
+func _tipo(id:String) -> String:
+	return {"agua":"Água", "espirito":"Espírito"}.get(id,id.capitalize())
+
+func _carta(i: int, pos: int) -> void:
+	var x := (721 if i<3 else 139)+250*pos
+	var y := 409 if i<3 else 96
 	var f: Dictionary = _estado.pets[i]
-	var cor: Color = CORES[0 if i < 3 else 1]
-	var alvo := _selecionado != "" and [_selecionado,i] in _acoes
+	var alvo := _selecionado not in ["","trocar"] and [_selecionado,i] in _acoes
 	var ativo := i == _vez
 	var clicou := _agir.bind([_selecionado,i]) if alvo else Callable()
-	var card := _botao("", x, 94, 274, 132, clicou)
-	card.add_theme_stylebox_override("disabled", _estilo(Color("223b49") if ativo else Color("192d3c"), cor if ativo else Color.TRANSPARENT))
-	if alvo:
-		card.add_theme_stylebox_override("normal", _estilo(Color("493e2c"), OURO))
-	var qual := "VANGUARDA" if pos == 0 else "RETAGUARDA"
-	_rotulo(qual, x+13, 100, 144, 19, 12, cor)
-	_rotulo("ALVO" if alvo else ("VEZ DA IA" if ativo and _automatico() else "SUA VEZ" if ativo else ""), x+195,100,73,19,12,OURO)
+	var card := _botao("",x,y,237,92,clicou)
+	card.add_theme_stylebox_override("disabled",_estilo(Color("674a36") if ativo else Color("223848f7"),Color("ffb268") if ativo else Color("7893a4")))
 	if f.hp <= 0:
-		_rotulo("Vaga livre", x+14,136,240,40,19,SUAVE)
+		_rotulo("Vaga livre",x+14,y+20,206,45,19,SUAVE)
 		return
-	_rotulo(ICONES[motor_linhagem(f.id)], x+12,119,46,49,32).add_theme_font_override("font", _fonte)
-	_rotulo(_nome(i), x+62,119,198,25,18)
+	var base := motor_linhagem(f.id)
+	var r := _palco.adicionar(i,base,f.id!=base,pos,ativo,alvo)
+	var tipo: String = motor.calculo.dados.formas[f.id].tipo
+	var posto := "Vanguarda" if pos==0 else "Retaguarda"
+	if alvo:
+		card.add_theme_stylebox_override("normal",_estilo(Color("493e2c"),OURO))
+		var hit := _botao("",int(r.position.x),int(r.position.y),int(r.size.x),int(r.size.y),clicou)
+		for estilo in ["normal","hover","pressed"]:
+			hit.add_theme_stylebox_override(estilo,StyleBoxEmpty.new())
+		var golpe: Dictionary = motor.calculo.dados.golpes[_selecionado]
+		posto = "ALVO"
+		if golpe.poder:
+			posto += " ×"+str(motor.calculo.efetividade(golpe.tipo,tipo))
+	_rotulo(_nome(i).to_upper(),x+12,y+5,148,26,18)
+	_rotulo(_tipo(tipo).to_upper(),x+156,y+8,70,21,11,CORES[0 if i<3 else 1]).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var hp_max: int = f.atributos.hp if f.has("atributos") else f.max
-	_rotulo("%d / %d HP" % [f.hp,hp_max],x+62,144,192,22,14,SUAVE)
-	for preenchido: bool in [false, true]:
-		var largura := roundi(248.0*f.hp/hp_max) if preenchido else 248
+	_rotulo("%d / %d HP" % [f.hp,hp_max],x+12,y+31,98,21,14)
+	for cheio in [false,true]:
 		var barra := ColorRect.new()
 		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		barra.position = Vector2(x+13,173)
-		barra.size = Vector2(largura,6)
-		barra.color = cor if preenchido else FUNDO
+		barra.position = Vector2(x+111,y+37)
+		barra.size = Vector2(roundi(112.0*f.hp/hp_max) if cheio else 112,10)
+		barra.color = (Color("54cf80") if f.hp*4>hp_max else Color("ff8569")) if cheio else FUNDO
 		_tela.add_child(barra)
 	var efeitos := PackedStringArray()
 	if f.status != "":
@@ -201,10 +221,9 @@ func _carta(i: int, x: int, pos: int) -> void:
 	if f.sono:
 		efeitos.append("DEF −%d" % f.sono)
 	var info := "  ·  ".join(efeitos)
-	var tipo: String = motor.calculo.dados.formas[f.id].tipo
-	var elemento: String = {"agua":"Água", "espirito":"Espírito"}.get(tipo,tipo.capitalize())
-	_rotulo(info if info else elemento,x+13,188,249,25,14,OURO if info else SUAVE)
-	card.tooltip_text = elemento + "  " + info
+	_rotulo(posto,x+12,y+53,210,17,12,OURO if alvo else SUAVE)
+	_rotulo(info,x+12,y+69,214,18,12,OURO)
+	card.tooltip_text = _nome(i)+" • "+_tipo(tipo)+"  "+info
 
 func _agir(cmd: Array) -> void:
 	var i := _vez
@@ -227,6 +246,7 @@ func _agir(cmd: Array) -> void:
 			_nota += "   %s %+d HP" % [_nome(ev.individuo),ev.variacao]
 	_selecionado = ""
 	_mostrar()
+	_palco.impacto(i,motor.eventos.slice(antes))
 
 func _escolher(id: String) -> void:
 	if id != "trocar":
@@ -247,79 +267,94 @@ func _mostrar() -> void:
 	_acoes = _estado.acoes
 	var fim := motor.resultado != ""
 	var entrada: bool = not fim and not _automatico() and _acoes[0][0] == "entrar"
-	_rotulo("DUELO   /   RODADA %02d" % motor.rodada,18,10,290,36,16,OURO)
-	var titulo := ""
-	if fim:
-		titulo = "Empate" if motor.resultado == "empate" else "Vitória da equipe " + motor.resultado.to_upper()
-	else:
-		titulo = LADOS[lado] + ("   /   Entrada da reserva" if entrada else "   /   Vez de " + _nome(_vez))
-	_rotulo(titulo,315,6,455,43,22,CORES[lado] if not fim else OURO)
+	_palco = Palco.new()
+	_tela.add_child(_palco)
+	_rotulo("DUELO — RODADA %02d" % motor.rodada,20,5,287,42,22)
 	if not selvagem:
-		_botao("Sortear equipes",785,9,180,36,_novo.bind(true))
+		_botao("Sortear equipes",310,9,173,34,_novo.bind(true))
 	if not fim:
-		_botao("Cancelar" if confirmar_fuga else "Fugir   ·   Esc",975,9,167,36,pedir_saida,CORES[1])
+		_botao("Cancelar" if confirmar_fuga else "Fugir (Esc)",949,9,111,34,pedir_saida)
 	if confirmar_fuga:
-		_rotulo("Fugir encerra este encontro sem captura.",320,147,670,50,22,OURO)
-		_botao("Continuar",350,235,220,54,pedir_saida)
-		_botao("Confirmar fuga",590,235,220,54,sair.emit,CORES[1])
+		_painel(362,188,620,160)
+		_rotulo("Fugir encerra este encontro sem captura.",430,206,520,45,21,OURO)
+		_botao("Continuar",440,267,220,54,pedir_saida)
+		_botao("Confirmar fuga",680,267,220,54,sair.emit,CORES[1])
 		return
-	for t in range(2):
+	for t in 2:
 		var equipe: Array = _estado.times[t]
 		var r: int = equipe[2]
 		var reserva := _nome(r)
 		if _estado.pets.has(r):
-			reserva = reserva + "  (%d HP)" % _estado.pets[r].hp if _estado.pets[r].hp > 0 else "—"
-		_rotulo(LADOS[t].to_upper() + "      /      Reserva   " + reserva,18+t*575,54,550,32,16,CORES[t])
-		for pos in range(2):
-			var col := 1-pos if t == 0 else pos
-			_carta(equipe[pos],18+t*575+col*282,pos)
-	var resumo := _rotulo(_nota,18,231,1124,28,16,SUAVE)
+			reserva = reserva + " (%d HP)" % _estado.pets[r].hp if _estado.pets[r].hp > 0 else "—"
+		var x := 1072 if t==0 else 650
+		_painel(x,9,252,34)
+		_rotulo("Reserva "+("A" if t==0 else "B")+" • "+reserva,x+8,9,236,34,15,CORES[t]).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		for pos in 2:
+			_carta(equipe[pos],pos)
+	_painel(19,551,516,147)
+	var resumo := _rotulo(_nota,37,593,480,52,15,SUAVE)
+	resumo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	resumo.max_lines_visible = 2
 	resumo.mouse_filter = Control.MOUSE_FILTER_STOP
 	resumo.tooltip_text = _nota
 	if fim:
+		_rotulo("Empate" if motor.resultado=="empate" else "Vitória da equipe "+motor.resultado.to_upper(),37,560,475,34,23,OURO)
 		if selvagem:
-			_botao("Recrutar" if motor.resultado == "a" else "Voltar à viagem",440,322,280,54,sair.emit,OURO)
+			_botao("Recrutar" if motor.resultado == "a" else "Voltar à viagem",556,551,254,67,sair.emit,OURO)
 			return
-		_botao("Revanche",350,322,220,54,_novo.bind(false),OURO)
-		_botao("Voltar ao carro",590,322,220,54,sair.emit)
+		_botao("Revanche",556,551,254,67,_novo.bind(false),OURO)
+		_botao("Voltar ao carro",823,551,250,67,sair.emit)
 		return
 	for k in range(1 if selvagem else 0,3):
-		_botao(["Dois jogadores", "Contra IA", "Automático"][k],18+k*169,438,162,34,_controle.bind(k),TEXTO,k == _modo)
-	_botao("%dx" % _ritmo,530,438,74,34,_velocidade)
-	_rotulo("✦ Shiny   /   Esc para fugir" if selvagem else "F5  ·  Voltar ao carro",630,438,500,34,14,SUAVE)
+		_botao(["Dois jogadores (P1 vs P2)", "Contra IA", "Automático"][k],[19,289,415][k],713,[260,116,141][k],34,_controle.bind(k),TEXTO,k == _modo)
+	_botao("%dx" % _ritmo,566,713,43,34,_velocidade)
+	_rotulo("✦ Shiny   /   Esc para fugir" if selvagem else "F5  •  Voltar ao carro",626,713,450,34,16,SUAVE)
+	var fila := PackedStringArray()
+	for i: int in _estado.fila:
+		fila.append(_nome(i))
+	_painel(1107,687,218,55)
+	var ordem := _rotulo("Ordem • "+" → ".join(fila),1116,689,200,51,13,SUAVE)
+	ordem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if _automatico():
-		_rotulo("A IA escolhe a ação de " + _nome(_vez),18,306,1100,46,21,CORES[lado])
+		_rotulo("A IA escolhe a ação de " + _nome(_vez),37,560,475,34,21,CORES[lado])
 		return
 	if entrada or _selecionado == "trocar":
 		var reserva: int = _estado.times[lado][2]
 		var modo := "entrar" if entrada else "trocar"
-		_rotulo("Onde " + _nome(reserva) + " deve entrar?",18,275,900,38,21)
-		_botao("Vanguarda",18,330,260,58,_agir.bind([modo,0]),OURO)
-		_botao("Retaguarda",290,330,260,58,_agir.bind([modo,1]),OURO)
+		_rotulo("Onde " + _nome(reserva) + " deve entrar?",37,560,475,34,21)
+		_botao("Vanguarda",556,551,254,67,_agir.bind([modo,0]),OURO)
+		_botao("Retaguarda",823,551,250,67,_agir.bind([modo,1]),OURO)
 		if not entrada:
-			_botao("Cancelar",562,330,180,58,_escolher.bind("trocar"))
+			_botao("Cancelar",1107,597,218,35,_escolher.bind("trocar"))
 		return
+	_rotulo("O que "+_nome(_vez).to_upper()+" vai fazer?" if _selecionado=="" else "Clique em um alvo dourado",37,560,480,35,23,OURO if _selecionado!="" else TEXTO)
 	var f: Dictionary = _estado.pets[_vez]
 	var p: Dictionary = motor.calculo.dados.passivas[f.passiva]
-	_rotulo("PASSIVA    " + p.nome + "    /    " + str(p.frente if f.frente else p.atras),18,263,1124,31,16,CORES[lado])
+	var passive := _rotulo("PASSIVA • "+p.nome+" — "+str(p.frente if f.frente else p.atras),37,648,480,45,14,SUAVE)
+	passive.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var ids: Array = motor.calculo.dados.formas[f.id].golpes
-	for k in range(4):
+	for k in 4:
 		var id: String = ids[k]
 		var g: Dictionary = motor.calculo.dados.golpes[id]
 		var permitido := _acoes.any(func(a: Array) -> bool: return a[0] == id)
 		var texto: String = g.nome + "\n" + ("Físico" if g.categoria == "fisico" else g.categoria.capitalize())
 		if g.poder:
-			texto += "   " + str(g.poder)
-		var botao := _botao(texto,18+k*284,304,272,71,_escolher.bind(id) if permitido else Callable(),TEXTO,id == _selecionado)
-		botao.tooltip_text = g.tipo.capitalize() + " • " + g.descricao
-	_botao("Trocar",18,391,145,42,_escolher.bind("trocar") if ["trocar",0] in _acoes else Callable())
+			texto += " • " + str(g.poder)
+		texto += " • "+_tipo(g.tipo)
+		var botao := _botao(texto,556+267*(k%2),551+(79 if k>1 else 0),254 if k%2==0 else 250,67,_escolher.bind(id) if permitido else Callable(),TEXTO,id == _selecionado)
+		botao.tooltip_text = _tipo(g.tipo) + " • " + g.descricao
+		if permitido and id!=_selecionado:
+			botao.add_theme_stylebox_override("normal",_estilo(Color("32627b") if g.poder else Color("495d73"),Color("80b6c8")))
+	var inverter := Callable()
+	var desespero := Callable()
 	for a: Array in _acoes:
-		if a[0] == "inverter" or a[0] == "25":
-			_botao("Inverter posições" if a[0] == "inverter" else "Desespero",173,391,185,42,_agir.bind(a))
-	if _selecionado != "":
-		_rotulo("Clique no alvo dourado ou repita o golpe para cancelar.",375,391,765,42,16,OURO)
+		if a[0]=="inverter":
+			inverter = _agir.bind(a)
+		if a[0]=="25":
+			desespero = _agir.bind(a)
+	if desespero.is_valid():
+		_botao("Desespero",1107,551,218,35,desespero)
 	else:
-		var fila := PackedStringArray()
-		for i: int in _estado.fila:
-			fila.append(_nome(i))
-		_rotulo("Ordem    " + "   →   ".join(fila),375,391,765,42,16,SUAVE)
+		_botao("Cancelar" if _selecionado else "Lutar",1107,551,218,35,_escolher.bind(_selecionado) if _selecionado else Callable(),TEXTO,true)
+	_botao("Trocar",1107,597,218,35,_escolher.bind("trocar") if ["trocar",0] in _acoes else Callable())
+	_botao("Inverter posições",1107,643,218,35,inverter)
