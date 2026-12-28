@@ -37,6 +37,7 @@ func _ready() -> void:
 	_recrutamento = Recrutamento.new(salvamento, _inventario)
 	_espera = float(salvamento.dados.get("espera_encontro", 0.0))
 	_mundo = World.new()
+	_mundo.clima.carregar(salvamento.dados)
 	add_child(_mundo)
 	var migrar := not salvamento.dados.has("equipe") or salvamento.dados.has("especiais")
 	_j = Jornada.new(salvamento)
@@ -119,6 +120,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F2: _alternar_topo()
 		KEY_F4: _acelerar()
 		KEY_F6: _inventario.adicionar(Inventario.AGRADO) # apenas para teste
+		KEY_F8:
+			_mundo.clima.alternar()
+			_mundo.queue_redraw()
+			_interface.previa_clima(_mundo.clima.PREVIAS[_mundo.clima.previa] if _mundo.clima.previa else "")
 		KEY_F7:
 			if _recrutamento.encontros().size() >= Recrutamento.LIMITE:
 				_interface.reserva_cheia()

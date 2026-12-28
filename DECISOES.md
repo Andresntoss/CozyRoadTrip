@@ -1,6 +1,6 @@
 # Cozy Roadtrip • Decisões
 
-**Revisão 04 · 28/12/2026 · 0.0.8** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
+**Revisão 05 · 28/12/2026 · 0.0.9** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
 
 André define a direção do projeto. Esta revisão registra o escopo do protótipo. A chance de captura de **20% por criatura está aprovada**. Os intervalos de **6 minutos por agrado** e **10 minutos por encontro comum** são provisórios e servem apenas para testes. Só devem ser tratados como definitivos após aprovação explícita de André.
 
@@ -26,9 +26,15 @@ O formato principal é Desktop Companion. Reavaliar um jogo tradicional somente 
 | Arte substituível sem refazer o código | As imagens atuais (geradas no Gemini) são provisórias |
 | Passageiros visuais adiados | Validar a coleção antes de desenhar passageiros |
 
-## Estado da versão 0.0.8
+## Estado da versão 0.0.9
 
 A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem e restaura a pausa anterior ao sair. O jogador pode deixar encontros reservados sem prazo. Não há progresso com o aplicativo fechado.
+
+### Luz e clima
+
+Um dia dura 60 minutos de viagem em movimento, independentemente da velocidade. A jornada começa às 08h. Amanhecer das 05h às 07h, dia até 17h, entardecer até 19h e noite até 05h. Os faróis acompanham a luz. Chuva, neblina, estrelas e meteoros são apenas visuais.
+
+Parâmetros provisórios de teste por trecho de três minutos de relógio real em movimento: 65% de céu limpo, 20% de chuva e 15% de neblina. A transição dura 15 segundos. A chuva de meteoros tem sorteio de 5% por trecho, com uma janela de 30 segundos restrita à noite limpa. F8 percorre prévias sem gravar o modo de teste.
 
 ### Ritmo de viagem
 
@@ -56,7 +62,7 @@ Cada grupo tem três formas básicas distintas. Os IVs e o brilho são sorteados
 
 ### Propostas e pontos em aberto
 
-Passageiros visuais, cronômetro de foco opcional sem bônus, venda manual, proteção automática de shinies, novas rotas, economia, durabilidade e ciclo de luz continuam fora da versão atual. Personalidades, tamanhos e ovos estão adiados. A faixa inicial foi testada por André no Windows. Permanecem em aberto a avaliação em escalas de 125% e 150% e o perfil de CPU/GPU.
+Passageiros visuais, cronômetro de foco opcional sem bônus, venda manual, proteção automática de shinies, novas rotas, economia e durabilidade continuam fora da versão atual. Personalidades, tamanhos e ovos estão adiados. A faixa inicial foi testada por André no Windows. Permanecem em aberto a avaliação em escalas de 125% e 150% e o perfil de CPU/GPU.
 
 ## Monster Taming
 
@@ -90,7 +96,7 @@ A fadiga existe para impedir duelos infinitos. A meta de duração é de até 16
 
 ### Tipos e efetividade
 
-Matriz da versão 0.0.8. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
+Matriz da versão 0.0.9. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
 
 | Tipo | Abrangência | Forte contra | Fraco contra |
 |---|---|---|---|

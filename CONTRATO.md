@@ -1,8 +1,8 @@
 # Cozy Roadtrip • Contrato de integração
 
-**Revisão 04 · 28/12/2026 · 0.0.8** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
+**Revisão 05 · 28/12/2026 · 0.0.9** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
 
-Este documento descreve a organização modular da 0.0.8 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
+Este documento descreve a organização modular da 0.0.9 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
 
 Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da aprovação de André. Manter a lógica de combate independente da interface. Usar sinais para eventos e chamadas diretas para consultas.
 
@@ -16,6 +16,7 @@ Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da apr
 | [painel_encontros.gd](scripts/painel_encontros.gd) | Exibe grupos e tentativas, pede confirmação de dispensa e emite `batalhar(indice)` |
 | [sessao_duelo.gd](scripts/sessao_duelo.gd) | Prepara a equipe, preserva a pausa, registra o resultado e emite `voltar(grupo, venceu)` |
 | [world.gd](scripts/world.gd) e [velocimetro.gd](scripts/velocimetro.gd) | Desenham estrada, carro, velocidade, distância e progresso até o próximo marco especial |
+| [clima.gd](scripts/clima.gd) e [atmosfera.gd](scripts/atmosfera.gd) | O relógio e a semente ficam no campo opcional `clima` do salvamento v3. O mundo desenha os efeitos por camada. A prévia é temporária e usa o mesmo relógio de fundo |
 | [inventario.gd](scripts/inventario.gd) | Centraliza as quantidades, adiciona e consome agrados, grava e emite `mudou` |
 | [recrutamento.gd](scripts/recrutamento.gd) | Gera e migra grupos, limita vagas, valida tentativas e entrega as capturas |
 | [jornada.gd](criaturas/jornada.gd) | Mantém indivíduos, equipes, progressão, distância, estatísticas, diário e descobertas |
@@ -36,6 +37,7 @@ Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Comp
 | Espaço | Pausa ou retoma a viagem |
 | F5 | Abre ou fecha o duelo local. Em encontro ativo segue a confirmação de fuga |
 | F6 e F7 | Adicionam um agrado e forçam um encontro comum para testes |
+| F8 | Alterna entre amanhecer, chuva, neblina, entardecer, noite, meteoros, chuva noturna e modo natural |
 | Esc | Fecha o painel, sai do duelo local ou pede confirmação de fuga no selvagem |
 
 ## Fluxo de viagem e encontros
@@ -70,6 +72,7 @@ Na raiz do projeto, importe os recursos e execute as suítes em perfil de teste.
 godot --headless --import
 godot --headless --script criaturas/testes_colecao.gd
 godot --headless --script scripts/testes_encontros.gd
+godot --headless --script scripts/testes_clima.gd
 godot --headless --script batalha/testes.gd
 godot --headless --script batalha/testes_motor.gd
 godot --headless --script batalha/testes_duelo.gd
@@ -80,4 +83,4 @@ godot --headless --script batalha/testes_ia.gd
 - Testar reserva cheia, pausa, marco especial, fuga, captura sem saldo e repetição da mesma tentativa.
 - Verificar em disco a migração e a reabertura com grupo vencido e tentativas parciais.
 - Comparar a sequência de eventos em 1×, 2× e 4× com a mesma semente, perfil e ações. O teto de passos dos testes detecta impasses e não define o vencedor.
-- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.8 foram executados com Godot 4.8.
+- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.9 foram executados com Godot 4.8.

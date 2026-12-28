@@ -10,6 +10,8 @@ const POS_MOTORISTA := Vector2(113, 11)
 const MARGEM_CARRO := 10
 const CEU: Array[Color] = [Color("aec3c1"), Color("e8d3b4"), Color("fcecc8")]
 
+var clima := preload("res://scripts/clima.gd").new()
+var ar := preload("res://scripts/atmosfera.gd").new(clima)
 var largura := 960
 var altura_visivel := ALTURA_CENA
 var multiplicador := 2.0 # velocidade média do jogo
@@ -21,6 +23,8 @@ var _texturas: Dictionary = {}
 
 
 func _ready() -> void:
+	if clima.dados.is_empty():
+		clima.carregar({})
 	for nome: String in ["nuvens", "montanhas", "ruinas", "arvores", "estrada", "grama", "carro", "roda", "motorista"]:
 		_texturas[nome] = load("res://arte/%s.png" % nome)
 
@@ -28,6 +32,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if pausado:
 		return
+	clima.avancar(delta)
 	_tempo += delta * multiplicador
 	_distancia += delta * multiplicador
 	queue_redraw()
@@ -35,17 +40,25 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	_desenhar_ceu()
+	ar.estrelas(self,largura)
 	for camada: Array in CAMADAS_FUNDO:
 		_desenhar_camada(camada[0], camada[1])
+		if camada[0] == "montanhas":
+			ar.bruma(self,largura,112,0.68)
+		if camada[0] == "arvores":
+			ar.bruma(self,largura,119,0.46)
+			ar.gotas(self,largura,false,multiplicador)
 	_desenhar_carro()
 	_desenhar_camada(CAMADA_FRENTE[0], CAMADA_FRENTE[1])
+	ar.bruma(self,largura,135,0.18)
+	ar.gotas(self,largura,true,multiplicador)
 
 
 func _desenhar_ceu() -> void:
 	var topo := float(ALTURA_CENA - altura_visivel)
 	var meio := topo + altura_visivel * 0.6
-	_faixa(topo, meio, CEU[0], CEU[1])
-	_faixa(meio, ALTURA_CENA, CEU[1], CEU[2])
+	_faixa(topo, meio, ar.ceu(CEU[0],0), ar.ceu(CEU[1],1))
+	_faixa(meio, ALTURA_CENA, ar.ceu(CEU[1],1), ar.ceu(CEU[2],2))
 
 
 func _faixa(y0: float, y1: float, a: Color, b: Color) -> void:
@@ -59,8 +72,11 @@ func _desenhar_camada(nome: String, velocidade: float) -> void:
 	var tex: Texture2D = _texturas[nome]
 	var passo := tex.get_width()
 	var x := -(int(_distancia * velocidade) % passo)
+	var tom := ar.luz()
+	if nome == "nuvens":
+		tom.a = 1.0-clima.noite*0.64
 	while x < largura:
-		draw_texture(tex, Vector2(x, ALTURA_CENA - tex.get_height()))
+		draw_texture(tex, Vector2(x, ALTURA_CENA - tex.get_height()),tom)
 		x += passo
 
 
@@ -70,14 +86,15 @@ func _desenhar_carro() -> void:
 	var base := Vector2((largura - carro.get_width()) / 2, ALTURA_CENA - carro.get_height() - MARGEM_CARRO)
 	# Só a carroceria balança 1 px; as rodas ficam na estrada.
 	var balanco := Vector2(0, 1 if sin(_tempo * 7.0) > 0.6 else 0)
-	draw_texture(_texturas["motorista"], base + POS_MOTORISTA + balanco)
-	draw_texture(carro, base + balanco)
+	draw_texture(_texturas["motorista"], base + POS_MOTORISTA + balanco,ar.luz(true))
+	draw_texture(carro, base + balanco,ar.luz(true))
 	# roda.png: quadros quadrados lado a lado.
 	var lado := roda.get_height()
 	var quadro := int(_tempo * 16.0) % (roda.get_width() / lado)
 	for centro: Vector2 in RODAS:
 		var destino := Rect2(base + centro - Vector2(lado, lado) / 2.0, Vector2(lado, lado))
-		draw_texture_rect_region(roda, destino.abs(), Rect2(quadro * lado, 0, lado, lado))
+		draw_texture_rect_region(roda, destino.abs(), Rect2(quadro * lado, 0, lado, lado),ar.luz(true))
+	ar.farois(self,base+balanco)
 
 
 static func kmh(ritmo: float) -> int:

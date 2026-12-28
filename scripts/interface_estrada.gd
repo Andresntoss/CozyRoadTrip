@@ -20,6 +20,7 @@ var _botao_fechar_painel: Button
 var _botoes := HBoxContainer.new()
 var _painel := PanelContainer.new()
 var _hud := preload("res://scripts/velocimetro.gd").new()
+var _previa := Label.new()
 var _info := Label.new()
 var encontros := Painel.new()
 var _mundo: World
@@ -60,6 +61,9 @@ func _montar_interface() -> void:
 	_botao_fechar_painel.visible = false
 	_info.visible = false
 	add_child(_info)
+	_previa.add_theme_font_size_override("font_size",10)
+	_previa.add_theme_constant_override("outline_size",4)
+	add_child(_previa)
 
 func _botao(rotulo: String, acao: Callable) -> Button:
 	var b := Button.new()
@@ -133,6 +137,7 @@ func _posicionar_hud() -> void:
 	_hud.position = Vector2(4,y)
 	_hud.scale = Vector2.ONE * minf(1.0,float(largura)/_hud.LARGURA)
 	_info.position = Vector2(4,y+33)
+	_previa.position = Vector2(4,y+56)
 	_instrumentos()
 
 func _instrumentos() -> void:
@@ -175,3 +180,6 @@ func atualizar_quilometro() -> void:
 	atualizar()
 	if _colecao.is_visible_in_tree():
 		_colecao.tick()
+
+func previa_clima(nome: String) -> void:
+	_previa.text = "F8 • Prévia • " + nome if nome else ""
