@@ -1,6 +1,6 @@
 # Cozy Roadtrip • Bestiário e manual de combate
 
-**Revisão 03 · 28/12/2026 · 0.0.8**
+**Revisão 04 · 28/12/2026 · 0.0.11**
 
 [Bestiário](#bestiário) · [Golpes](#golpes) · [Atributos](#atributos) · [Arquétipos](#arquétipos) · [Combate](#combate) · [Balanceamento](#balanceamento) · [Testes](#testes)
 
@@ -29,11 +29,13 @@ Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz u
 
 **Água · Bruiser especial**
 
-**Marécula.** Lesma-do-mar translúcida com uma bacia rasa no dorso. O brilho arrancado dos alvos escorre pelo casco e volta em gotas mornas.
+**Marécula.** Pequena lesma do mar de corpo translúcido e gelatinoso, com reflexos azul-esverdeados que deixam ver o movimento sutil de fluidos internos. No dorso, carrega uma bacia rasa e levemente calcificada que guarda água morna e cintilante. Quando se desloca, deixa um rastro úmido e silencioso no asfalto; em combate, a energia drenada dos alvos parece escorrer pelas bordas da concha e retornar em gotas mornas para ela e para o parceiro.
 
-**Marévia.** O casco cresce em camadas. Veias luminosas levam água de uma bacia a outra e liberam névoa restauradora a cada impacto.
+**Gancho de estrada.** Deixa um rastro úmido e calmo perto de poças de asfalto após a chuva.
 
-**Na estrada.** Após a chuva, deixa um rastro úmido junto às poças do asfalto. Na forma evoluída, fios de luz transbordam nas curvas.
+**Marévia.** Evolução mais ampla, alta e serena, mantendo a essência de lesma do mar translúcida mas agora atravessada por veias bioluminescentes que pulsam em tons de água e âmbar. O casco cresce em camadas sobrepostas, funcionando como um reservatório vivo de maré e névoa que transborda fios luminosos quando a dupla mantém o ritmo. Em vez de apenas absorver o entorno, ela passa a irradiar uma presença de oásis contido.
+
+**Gancho de estrada.** Parece carregar um oásis particular, transbordando fios de luz.
 
 **Reservatório Vivo**
 
@@ -49,11 +51,13 @@ Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz u
 
 **Fogo · Atacante físico**
 
-**Cinzeiro.** Coruja compacta de carvão com olhos em brasa. Penas cinzentas soltam faíscas quando se desprendem.
+**Cinzeiro.** Coruja compacta de plumagem escura, fosca e impregnada de fuligem, com contornos que lembram carvão recém-apagado. Os olhos âmbar ardem como brasas sob as sobrancelhas, e cada respiração solta estalos secos e faíscas curtas que mal iluminam o entorno. Tem postura vigilante e discreta, perfeita para observar acostamentos e guard-rails frios ao entardecer.
 
-**Brasalha.** Ave bípede de garras incandescentes, plumas rasgadas nas pernas e asas curtas como ombreiras. A crista dupla deixa uma faixa de fumaça nas costas.
+**Gancho de estrada.** Costuma pousar em guard-rails frios ou postes de acostamento ao entardecer.
 
-**Na estrada.** Empoleira-se em placas mornas e sacode as cinzas quando o carro passa.
+**Brasalha.** Ave bípede de porte mais imponente e agressivo, com garras incandescentes que marcam o chão com calor residual e plumas rasgadas nas pernas como tiras chamuscadas. As asas curtas se projetam como ombreiras de brasa, enquanto a crista dupla no alto da cabeça arrasta uma faixa contínua de fumaça escura pelas costas. Carrega a energia de quem já atravessou incêndios de serra e não recua diante do vento.
+
+**Gancho de estrada.** Marca trechos de serra com um rastro de cinza quente que demora a dissipar.
 
 **Brasa Viva**
 
@@ -69,11 +73,13 @@ Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz u
 
 **Terra · Tank físico**
 
-**Marco-Lito.** Golem quadrado em forma de marco rodoviário, com runas gastas e musgo nas costas.
+**Marco-Lito.** Golem compacto e maciço, esculpido em blocos de pedra cinza com fissuras discretas e runas douradas apagadas que acendem de leve quando pressionado. Pequenos tufos de musgo se acomodam nas juntas, reforçando a impressão de um marco quilométrico antigo esquecido à beira da rota. Sua presença é pesada, teimosa e quase imóvel diante de empurrões.
 
-**Zō-Lito.** Guardião de rocha vulcânica inspirado em Dōsojin e Jizō. Usa uma faixa gasta e um chapéu cônico de pedra rachado com antena de cobre oxidado. Pilhas de pedras flutuam junto aos ombros.
+**Gancho de estrada.** Surge em curvas fechadas e encostas onde o asfalto já cedeu.
 
-**Na estrada.** Passa horas imóvel no acostamento. Ao anoitecer, vira o rosto para acompanhar os faróis.
+**Zō-Lito.** Guardião monumental de rocha vulcânica, inspirado na iconografia de Dōsojin e Jizō, com textura porosa e veios escuros de basalto. Usa uma faixa gasta amarrada ao corpo e um chapéu cônico de pedra rachado, salpicado por minérios de cobre oxidado, remetendo a um *kasa* ancestral. Pequenas pilhas de pedras flutuam em órbita curta junto aos ombros, dando a ele a gravidade de um santuário de montanha.
+
+**Gancho de estrada.** Funciona como um altar de passagem em estradas de montanha e mirantes esquecidos.
 
 **Guardião da Estrada**
 
@@ -89,11 +95,13 @@ Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz u
 
 **Ar · Controlador**
 
-**Soprino.** Pequeno planador inspirado no petauro e na semente alada de bordo. As orelhas em concha captam brisas e a membrana entre as patas tem espirais.
+**Soprino.** Esquilo-voador esguio e leve, de pelagem clara e membranas curtas esticadas entre os membros anteriores e posteriores. Tem expressão curiosa e inquieta, feita para farejar mudanças bruscas de pressão antes mesmo da chuva chegar. Na estrada, parece aproveitar qualquer corrente lateral ou vácuo de passagem para planar com naturalidade.
 
-**Ciclora.** Acrobata semelhante a uma marta, com fitas de pelo nos braços e cauda bifurcada. Vórtices sob as patas sustentam o voo sem girar o corpo.
+**Gancho de estrada.** Acompanha o vácuo de veículos em trechos abertos e campos altos.
 
-**Na estrada.** Surfa na corrente de ar deixada por um carro e pousa na próxima placa.
+**Ciclora.** Acrobata de silhueta alongada e elegante, semelhante a uma marta, com mechas e fitas de pelo nos braços que dançam ao menor movimento. A cauda bifurcada atua como leme em curvas fechadas, enquanto o corpo inteiro parece cortar o ar com facilidade, erguendo poeira fina e brisa cortante por onde passa.
+
+**Gancho de estrada.** Transforma estradas empoeiradas em corredores de vento cruzado.
 
 **Corrente Favorável**
 
@@ -109,11 +117,13 @@ Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz u
 
 **Natureza · Suporte**
 
-**Musgato.** Gato selvagem coberto de musgo e líquen. Esporocarpos roxos funcionam como antenas de umidade e liberam uma nuvem paralisante quando ele se assusta.
+**Musgato.** Felino de porte recolhido, recoberto por camadas espessas de musgo, manchas de líquen e pequenos cogumelos roxos brotando ao longo do dorso. Duas hastes fúngicas finas se erguem sobre a cabeça como antenas sensoriais, captando a umidade do ar. Tem ar afável e silencioso, mas carrega o cheiro denso de mata fechada e solo fértil.
 
-**Micelino.** Lince de raízes entrelaçadas na pelagem. A gola de cogumelos venenosos contrasta com a cauda de cipó usada para prender presas.
+**Gancho de estrada.** Costuma aparecer onde trepadeiras invadem o acostamento.
 
-**Na estrada.** Ergue as antenas antes da garoa. Na mata, só as pontas roxas denunciam onde dorme.
+**Micelino.** Felino maduro e imponente de mata densa, com raízes finas e fibrosas entrelaçadas à pelagem como uma rede viva. Uma gola de cogumelos roxos emoldura o pescoço e o dorso em contraste com o verde escuro, enquanto a cauda longa — reforçada por cipós — se estende com precisão para enlaçar e conter alvos.
+
+**Gancho de estrada.** Domina rotas sombreadas e pontes antigas tomadas por vegetação.
 
 **Rede Micelial**
 
@@ -129,11 +139,13 @@ Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz u
 
 **Artificial · Tank especial**
 
-**Ferruxo.** Beagle de sucata com orelhas de chapa rebitada, mola no rabo e farol trincado.
+**Ferruxo.** Cãozinho mecânico montado com chapas reaproveitadas, rebites aparentes e manchas irregulares de ferrugem que contam histórias de oficina. As articulações expostas e o rabo em mola entregam um andar irregular e cheio de teimosia, como um protótipo de garagem que insiste em funcionar.
 
-**Montarço.** Cão de resgate inspirado no São Bernardo, com placas de isolamento, luzes de emergência e um barril térmico preso ao pescoço.
+**Gancho de estrada.** Fareja oficinas abandonadas, borracharias e ferro-velho de beira de pista.
 
-**Na estrada.** Fareja pilhas de metal e ilumina objetos esquecidos na beira da estrada.
+**Montarço.** Evolução encorpada e robusta, inspirada nos cães de resgate São Bernardo, com placas de isolamento térmico, luzes de emergência embutidas e um barril metálico preso ao pescoço. A silhueta troca o improviso de sucata por uma blindagem confiável, feita para abrir caminho em neblina espessa, lama e rotas de altitude.
+
+**Gancho de estrada.** Abre passagem em neblina densa, lama ou trechos bloqueados.
 
 **Blindagem Isolante**
 
@@ -149,11 +161,13 @@ Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz u
 
 **Espírito · Atacante misto**
 
-**Farolento.** Criatura de fuligem com olhos amarelos dentro de uma lanterna de tempestade rachada. Duas mãos de fumaça seguram a alça para carregá-la.
+**Farolento.** Massa densa de fuligem e fumaça escura que flutua sem pressa, com olhos âmbar de traço contido e garras esfumaçadas sustentando um lampião metálico antigo. O vidro levemente trincado deixa escapar um brilho quente e instável, cercado por fiapos de cinza que se desfazem no ar frio.
 
-**Fuliastro.** Uma figura alta e curvada põe em movimento um candelabro ferroviário de ferro retorcido. Mãos de fuligem sustentam correntes e globos foscos de chama pálida.
+**Gancho de estrada.** Paira junto a postes apagados ou trechos de serra com vidro trincado.
 
-**Na estrada.** Ao cruzar um túnel, é possível vê-lo carregando a própria luz pela lateral da pista.
+**Fuliastro.** Figura espectral encapuzada, envolta por um manto de fuligem rasgada e bordas em constante desmanche, com o rosto afundado em sombra e o olhar âmbar mais penetrante. Ergue o lampião como um relicário aceso entre garras de fumaça, rodeado por brasas soltas e redemoinhos lentos que transformam qualquer trecho noturno em presságio.
+
+**Gancho de estrada.** Assume a presença de um guia noturno em rotas desertas após a meia-noite.
 
 **Chama Errante**
 
