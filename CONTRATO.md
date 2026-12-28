@@ -1,77 +1,79 @@
 # Cozy Roadtrip • Contrato de integração
 
-**Revisão 02 · 25/12/2026** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
+**Revisão 03 · 28/12/2026 · 0.0.8** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
 
-A frente de Criaturas pode implementar e testar o duelo isoladamente com sete espécies, equipes locais e uma semente fixa. A integração usa os pontos de contato abaixo. Somente as escolhas técnicas de Viagem no final precisam de retorno do Claude.
+Este documento descreve a integração da [versão 0.0.8](https://github.com/Andresntoss/CozyRoadTrip/tree/128d2d8b4dd890e194809474227758463a2251e8). André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
 
-## Pastas
-| Pasta | Dono | Por quê |
-|---|---|---|
-| `arte/`, `scripts/` atuais | Claude | É o código existente; não mover sem necessidade |
-| `criaturas/`, `batalha/` | GPT | Trabalhar sem sobrescrever o outro |
-| `docs/`, `project.godot`, salvamento | Mudança só com aprovação de André | Afetam os dois lados |
+Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da aprovação de André. Manter a lógica de combate independente da interface. Usar sinais para eventos e chamadas diretas para consultas.
 
-## Pontos de contato
-| Ponto | Regra | Por quê |
-|---|---|---|
-| Encontro | A viagem emite bioma e momento; Criaturas sorteia a espécie e guarda o encontro | Cada lado cuida do que conhece |
-| Reserva | Encontros reservados têm limite e não expiram | Evitar acúmulo e pressa |
-| Itens | A viagem adiciona, o recrutamento consome, por um único inventário | Evitar contagens divergentes |
-| Biomas | Identificador comum: `floresta_fungos`, `vale_cobre` | Cenário e espécies precisam concordar |
-| Dados | Espécies, habilidades e itens como Resources, com `id` fixo | O salvamento não quebra ao mudar um nome |
-| Salvamento | Um só, com número de versão | Permitir migrar dados antigos |
-| Tela | Painéis em 960 px de largura e até 160 px acima da faixa | É o espaço que o código atual abre; o combate pode pedir revisão |
-| Batalha | Lógica separada da interface; a viagem pausa e depois retoma | Testar e balancear sem a tela |
+## Responsabilidades
 
-## Regras técnicas adicionais
-| Ponto | Regra | Por quê |
-|---|---|---|
-| Indivíduo | Apelido, favorito, shiny, IVs e EVs guardados por indivíduo | Repetidos sem conflito |
-| Motor de batalha | Roda sem cenário, janela ou sprites, com semente aleatória definida | Simular em massa e reproduzir um combate com problema |
-| Simulação | Um teto de turnos só marca erro ou impasse no teste; não decide vencedor | Não há vitória por tempo |
-| Sinais | Para avisar acontecimentos entre sistemas; consultas continuam como chamadas de função | Desacoplar sem esconder o fluxo |
-| Passageiros | Escolha salva à parte da equipe | São apenas visuais |
+| Módulo | Responsabilidade |
+|---|---|
+| [main.gd](scripts/main.gd) | Monta a janela, coordena painéis, atalhos, temporizadores, início e saída dos duelos |
+| [world.gd](scripts/world.gd) e [velocimetro.gd](scripts/velocimetro.gd) | Desenham estrada, carro, velocidade, distância e progresso até o próximo marco especial |
+| [inventario.gd](scripts/inventario.gd) | Centraliza as quantidades, adiciona e consome agrados, grava e emite `mudou` |
+| [recrutamento.gd](scripts/recrutamento.gd) | Gera e migra grupos, limita vagas, valida tentativas e entrega as capturas |
+| [jornada.gd](criaturas/jornada.gd) | Mantém indivíduos, equipes, progressão, distância, estatísticas, diário e descobertas |
+| [colecao.gd](criaturas/colecao.gd) | Apresenta as seis abas de Criaturas e os painéis independentes Viagem e Diário |
+| [catalogo.tres](criaturas/catalogo.tres) | Define formas, linhagens, golpes, passivas e a matriz elemental por IDs estáveis |
+| [motor.gd](batalha/motor.gd), [calculo.gd](batalha/calculo.gd) e [ia.gd](batalha/ia.gd) | Resolvem o combate sem depender da janela. O [perfil](batalha/balanceamento.tres) centraliza os parâmetros globais |
+| [duelo_debug.gd](batalha/duelo_debug.gd) | Apresenta o duelo local e o selvagem. Emite `finalizado(motor_atual)` para a equipe personalizada e `sair` ao retornar |
+| [salvamento.gd](scripts/salvamento.gd) | Carrega e grava o único arquivo versionado do jogo |
 
-## Fluxo entre os módulos
+## Janela e controles
 
-Conferir o código antes de ligar os módulos. A escolha de passageiros visuais permanece independente da ordem de batalha. A coleção gerencia os indivíduos, a formação e o consumo de duplicatas. Viagem não precisa recalcular atributos, conferir golpes ou processar fadiga.
+Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Compatibility e limite de 30 FPS. A faixa da estrada tem 135 px internos de altura. A largura acompanha a tela. Painéis acrescentam 160 px internos acima da estrada. A coleção usa 960 × 160 como referência e reduz a escala em janelas estreitas. O duelo usa uma área de referência de 1160 × 476.
 
-| Etapa | Viagem (Claude) | Criaturas e batalha (GPT) |
-|---|---|---|
-| Coleção | Abre o painel pelo botão Criaturas | Lista indivíduos e características, valida a equipe e informa a formação escolhida |
-| Encontro | Informa o bioma e o momento da viagem | Seleciona a espécie e guarda a oportunidade até o jogador responder |
-| Recrutamento | Disponibiliza o inventário compartilhado | Verifica e consome o agrado uma única vez ao confirmar o recrutamento |
-| Convite | Mantém a viagem até o jogador aceitar | Confere se a equipe tem três espécies distintas antes de iniciar |
-| Duelo | Pausa a viagem e preserva o trecho atual | Controla a formação, turnos, IA, fadiga e resultado |
-| Encerramento | Retoma a viagem se ela estava em andamento | Devolve vitória, derrota ou empate. No empate, ambos perdem |
+| Controle | Ação |
+|---|---|
+| F1 e F2 | Informações técnicas e alternância de janela sempre visível |
+| F4 ou clique no velocímetro | Alterna 60, 90 e 30 km/h |
+| Espaço | Pausa ou retoma a viagem |
+| F5 | Abre ou fecha o duelo local. Em encontro ativo segue a confirmação de fuga |
+| F6 e F7 | Adicionam um agrado e forçam um encontro comum para testes |
+| Esc | Fecha o painel, sai do duelo local ou pede confirmação de fuga no selvagem |
 
-### Dados que atravessam os sistemas
+## Fluxo de viagem e encontros
 
-- Distinguir o ID fixo da espécie do ID único de cada indivíduo. A coleção pode guardar duplicatas. A equipe referencia os indivíduos por ID nas posições de vanguarda, retaguarda e reserva.
-- A reserva de batalha é a terceira criatura da equipe. Um encontro reservado é uma oportunidade de recrutamento. Usar campos separados para evitar que um altere o limite do outro.
-- A presença de três integrantes na equipe não exige desenhar três passageiros. Nesta etapa, a viagem só precisa abrir a coleção.
-- O catálogo inicial tem sete espécies monotipo. Bioma e tipo elemental são dados distintos. Não criar um bioma por tipo.
-- A IA adversária só recebe informações reveladas. A reserva começa oculta. As velocidades 1x, 2x e 4x afetam somente a apresentação do duelo e não alteram o multiplicador da viagem.
-- Manter o estado temporário da batalha separado dos dados permanentes da coleção. Definir em conjunto o que persiste após o duelo antes de alterar o salvamento.
+1. `Main` compartilha a mesma instância de salvamento com o inventário, o recrutamento e a jornada. A jornada prepara os indivíduos antes de `Recrutamento.carregar(jornada)` migrar os grupos.
+2. Somente em movimento, `Main` conta segundos para agrados e encontros comuns. `Jornada.avancar(km, inv, recruta)` recebe o incremento de distância calculado por `delta × km/h ÷ 3600`. Os intervalos atuais são 360 s por agrado e 600 s por grupo comum. O encontro especial usa múltiplos de 50 km. A barra mostra a distância no ciclo atual.
+3. `encontrar(especial)` recusa a criação quando três grupos ocupam a reserva. As vagas incluem grupos vencidos com tentativas pendentes. Encontros não expiram. Se os dois gatilhos coincidirem no mesmo quadro, a distância é processada primeiro.
+4. O grupo tem `especial`, `venceu` e três entradas em `membros`. Cada entrada tem `id` da forma, `iv`, `shiny` e `tentou`. O sorteio usa formas básicas distintas do catálogo, independentemente do bioma. A rota atual é Floresta dos Fungos. Os identificadores propostos `floresta_fungos` e `vale_cobre` ficam reservados para a futura integração de biomas.
+5. `Main` guarda a pausa anterior e oculta a estrada. `usar_fichas` recebe três cópias de combate com `id`, `iv` e `ev`. No selvagem, `grupo` fornece a equipe B. A IA recebe apenas a visão revelada do lado que controla. O estado temporário de HP, estágios, status, fila e fadiga permanece no motor.
+6. Ao finalizar, `_fim_batalha` resolve o grupo e registra o resultado da equipe personalizada. Vitória de A abre o recrutamento. Derrota ou empate remove o grupo. Fuga confirmada remove o grupo sem resultado de combate. Fechar o aplicativo durante uma partida inconclusa mantém o grupo para reiniciar o duelo. Sair restaura a pausa anterior.
+7. `pode_oferecer(i, k)` exige vitória, índices válidos, tentativa livre e saldo. `oferecer(i, k)` marca a tentativa, resolve a chance de 20% e consome um agrado. Em caso de sucesso, a jornada recebe um novo ID individual com os IVs e o brilho originais. A última tentativa ou a dispensa confirmada libera a vaga.
 
-### Verificações para integrar
+## Identidade e persistência
 
-- Abrir e fechar a coleção sem iniciar um duelo. Ignorar um convite sem interromper a viagem.
-- Permitir dois indivíduos da mesma espécie na coleção e impedir que ambos entrem na mesma equipe.
-- Testar a entrada da reserva ao fim da rodada, inclusive quando os dois aliados caem. Verificar a fadiga na reserva.
-- Conferir se viagem e equipe permanecem coerentes ao voltar de uma vitória, derrota ou empate.
+O arquivo é `user://salvamento.json`, **versão 3**. O salvamento passa por arquivo temporário e renomeação. Antes da migração, o carregador tenta preservar uma cópia com o sufixo da versão anterior, como `.v2.bak`. Uma versão mais nova bloqueia a gravação. Evitar renomear IDs persistentes sem uma migração.
 
-## Dados e limites da integração
+| Dados | Invariante |
+|---|---|
+| `colecao` | `id_individual` identifica o indivíduo. `especie` aponta para a forma do catálogo. Apelido, brilho, IVs, EVs, marcas, origem, afinidade e estatísticas pertencem ao indivíduo |
+| `equipe` e `times` | Três IDs ordenados por vanguarda, retaguarda e reserva. Linhagens distintas por equipe. Até três formações salvas além da ativa |
+| `encontros` | Até três grupos. O carregamento converte encontros antigos de uma espécie em trios, preserva a categoria especial e reconverte IVs lidos do JSON para inteiros |
+| `inventario`, `coleta`, `espera_encontro`, `km` | Saldo, segundos parciais e distância acumulada. Sem progressão com o aplicativo fechado |
+| `dex`, `diario`, `recordes`, `vitorias` | Histórico independente da permanência na coleção. Libertar não apaga descobertas |
 
-- A coleção expõe três IDs individuais ordenados por posição. Os passageiros têm seleção própria. Não inferir uma seleção a partir da outra.
-- O combate trabalha com uma cópia do estado dos participantes. HP temporário, estágios, fila, Provocar e fadiga ficam no duelo. O resultado informa vitória, derrota ou empate. Nenhum resultado inicia outra partida automaticamente.
-- Quando a progressão estiver habilitada, evolução ou treino de +1 EV escolhido consomem uma duplicata da mesma espécie por operação. Conferir limites, proteção e identidade antes do consumo. Uma operação inválida preserva o doador.
-- A configuração de Balanceamento pertence a batalha/. O motor usa o método D e recebe a semente. O teste de reprodução usa também o mesmo perfil e as mesmas ações.
+Ao migrar coleções anteriores à persistência da equipe, os oito indivíduos iniciais recebem IDs estáveis. Capturas antigas sem IV recebem valores uma única vez. Um doador protegido ou uma operação inválida devem preservar o indivíduo. Ver [regras de progressão](BESTIARIO.md#progressão-sem-níveis). A reserva da batalha, a fila de encontros e a futura escolha de passageiros são conceitos independentes.
 
-## Retorno exclusivo do Claude • lado da Viagem
+## Verificações de integração
 
-1. Informar os sinais e funções existentes para bioma, convite, pausa e retomada, com seus parâmetros.
-2. Identificar o responsável pelo inventário único e o caminho para registrar encontros, recompensas e dados da coleção no salvamento versionado. Informar o limite de encontros reservados da viagem.
-3. Confirmar a área disponível para a batalha e o comportamento da janela ao fechar o aplicativo durante um duelo.
+Na raiz do projeto, importe os recursos e execute as suítes em perfil de teste.
 
-Essas definições afetam a conexão com o aplicativo. O simulador local pode rodar sem inventário, janela ou salvamento.
+```sh
+godot --headless --import
+godot --headless --script criaturas/testes_colecao.gd
+godot --headless --script scripts/testes_encontros.gd
+godot --headless --script batalha/testes.gd
+godot --headless --script batalha/testes_motor.gd
+godot --headless --script batalha/testes_duelo.gd
+godot --headless --script batalha/testes_ia.gd
+```
+
+- Conferir as 14 formas, os 49 confrontos de tipos e a proteção contra consumo ou libertação indevida.
+- Testar reserva cheia, pausa, marco especial, fuga, captura sem saldo e repetição da mesma tentativa.
+- Verificar em disco a migração e a reabertura com grupo vencido e tentativas parciais.
+- Comparar a sequência de eventos em 1×, 2× e 4× com a mesma semente, perfil e ações. O teto de passos dos testes detecta impasses e não define o vencedor.
+- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.8 foram executados com Godot 4.8.

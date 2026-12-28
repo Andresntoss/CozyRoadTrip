@@ -1,14 +1,16 @@
 # Cozy Roadtrip • Bestiário e manual de combate
 
-**Revisão 02 · 25 de dezembro de 2026 · Documento de design**
+**Revisão 03 · 28/12/2026 · 0.0.8**
 
 [Bestiário](#bestiário) · [Golpes](#golpes) · [Atributos](#atributos) · [Arquétipos](#arquétipos) · [Combate](#combate) · [Balanceamento](#balanceamento) · [Testes](#testes)
 
-O primeiro protótipo usa sete espécies básicas, uma por tipo. As sete evoluções ficam documentadas para a expansão do catálogo. A viagem continua sendo o centro do Desktop Companion. A equipe de duelo e os passageiros visuais podem ser escolhidos separadamente.
+O [catálogo](criaturas/catalogo.tres) contém sete linhagens jogáveis, cada uma com forma básica e evolução. A evolução conserva os quatro golpes e a passiva da linhagem. As descrições de aparência e de comportamento na estrada orientam a arte futura.
 
-**Referência do protótipo.** Cada espécie básica possui quatro golpes fixos e uma passiva posicional. O catálogo usa os valores iniciais da seção Balanceamento. A descrição das evoluções e dos comportamentos na estrada orienta a arte futura. Para comparar formas, usar o mesmo conjunto de golpes e passiva da base.
+Em **Criaturas → Bestiário**, selecione uma forma conhecida para consultar os atributos base, os efeitos da passiva na vanguarda e na retaguarda e os quatro golpes com descrição, elemento, categoria, alvo e poder quando aplicável. O registro continua disponível após libertar a criatura.
 
-[Decisões gerais](DECISOES.md) · [Integração](CONTRATO.md)
+Em **Criaturas → Tipos**, leia o golpe na linha e o alvo na coluna. A matriz usa a mesma função do motor para as 49 combinações. Água contra Fogo causa 1,5× e Fogo contra Água causa 0,75×. Golpes sem tipo têm multiplicador neutro.
+
+[Encontros e captura](#encontros-e-captura) · [Treinamento](#progressão-sem-níveis) · [Decisões gerais](DECISOES.md) · [Integração](CONTRATO.md)
 
 ## Bestiário
 
@@ -218,9 +220,36 @@ O golpe 25 aparece apenas na emergência e não consome um dos quatro espaços. 
 | Farolento | 75 | 95 | 60 | 95 | 60 | 65 | 450 |
 | Fuliastro | 85 | 105 | 65 | 105 | 65 | 75 | 500 |
 
+## Encontros e captura
+
+| Grupo | Quando aparece | Chance shiny por indivíduo |
+|---|---|---|
+| Comum | 10 minutos em movimento durante os testes | 1/512 |
+| Especial | Múltiplos de 50 km | 1/32 |
+
+1. Abra **Encontro** e escolha um dos três grupos reservados. Cada grupo traz três formas básicas de linhagens distintas. O símbolo ✦ indica shiny. As espécies entram no bestiário ao gerar o grupo.
+2. Escolha **Batalhar**. Controle a equipe A contra a IA ou use Automático. A equipe B usa os IVs sorteados na geração do grupo. As velocidades 1×, 2× e 4× alteram a apresentação.
+3. Após vencer, escolha **Recrutar**. Cada criatura permite uma tentativa de 20% por um agrado. Sucesso e falha esgotam a tentativa. Sem agrados, a tentativa permanece disponível. A captura preserva IVs e brilho.
+4. **Guardar** mantém o grupo e suas tentativas. **Dispensar** pede confirmação e libera a vaga. Usar as três tentativas libera a vaga automaticamente. Derrota, empate ou fuga confirmada encerram o grupo sem recrutamento.
+
+Com três tentativas independentes, a chance de pelo menos uma captura é 48,8%. A média é 0,6 captura por grupo com todas as tentativas utilizadas.
+
 ### Progressão sem níveis
 
-Guardar por indivíduo o ID único, a espécie, o apelido, os IVs, os EVs, o estado de favorito e a variante shiny. A coleção aceita duplicatas. Uma duplicata pode ser usada para evoluir ou treinar EVs. Cada evolução custa uma duplicata da mesma espécie. Cada ponto de EV escolhido custa uma duplicata. Com 20 por atributo e 40 no total, uma evolução e um treino completo custam 41 duplicatas além do indivíduo preservado. Verificar os limites antes de consumir.
+Os oito indivíduos iniciais têm IV zero. Os demais recebem seis IVs de 0 a 20. O potencial exibido é a soma dos IVs dividida por 120, em porcentagem. O treino altera os EVs. A evolução altera a forma e conserva a identidade, os IVs, os EVs e o brilho.
+
+Na **Ficha**, marque o doador para treino. Selecione somente esse doador na primeira coluna e clique no nome do receptor. Na aba **Treino**, escolha um atributo ou Evoluir e confirme o consumo permanente.
+
+| Operação | Doador | Resultado |
+|---|---|---|
+| Evolução | Mesma espécie do receptor | Próxima forma, se disponível |
+| Treino | Mesma linhagem, inclusive outra forma | +5 EVs |
+| Treino | Outra linhagem do mesmo tipo | +3 EVs. Regra prevista pelo motor, sem par no catálogo atual |
+| Treino | Outro tipo | +2 EVs |
+
+O limite é 20 EVs por atributo e 40 por indivíduo. Com 18 EVs em ATK e espaço no total, uma oferta de 5 acrescenta apenas 2 e consome o doador. Se nenhum ponto couber, a operação preserva o doador. O receptor não pode estar em expedição.
+
+Favoritos, integrantes da equipe ativa ou de uma formação salva e criaturas em expedição ficam protegidos contra consumo e libertação. **Favorite os shinies que desejar proteger.**
 
 **Fora do protótipo.** A transferência shiny preserva aparência, apelido, afinidade e EVs. Os seis IVs do doador da mesma espécie substituem os do receptor em bloco. Mostrar a comparação antes de consumir o doador. Proteger favoritos e shinies contra perda acidental.
 
@@ -249,7 +278,7 @@ Tanks absorvem dano da categoria correspondente. Atacantes priorizam dano e inic
 
 ### Formação e sequência
 
-1. Escolher três indivíduos de espécies distintas. Vanguarda e retaguarda iniciam em campo. A reserva permanece oculta até aparecer. A IA só pode consultar informações reveladas.
+1. Escolher três indivíduos de linhagens distintas. Vanguarda e retaguarda iniciam em campo. A reserva permanece oculta até aparecer. A IA só pode consultar informações reveladas.
 2. Ordenar os participantes pela SPD efetiva, sem arredondar. Sortear empates a cada rodada. Cada criatura escolhe e executa sua ação na própria vez. Sem prioridade ou ações extras por velocidade.
 3. Qualquer adversário pode ser alvo. A posição seleciona a passiva. Só há proteção quando prevista por golpe ou passiva. A passiva fica inativa na reserva.
 4. Substituição voluntária gasta a ação. Quem sai mantém HP, perde estágios convencionais e congela seus status. Quem entra escolhe a posição e só age na próxima rodada. O aliado deslocado conserva sua ação se ainda não agiu.
@@ -311,7 +340,7 @@ Um status individual por vez. Os efeitos abaixo descrevem as regras escolhidas. 
 
 **Fadiga** causa dano simultâneo a todas as criaturas vivas, inclusive as reservas. Não pode ser evitada por substituição. A progressão experimental acumula 105% do HP máximo entre as rodadas 11 e 16 antes de curas e arredondamentos. A batalha continua enquanto ambos os lados tiverem sobreviventes.
 
-### Convenções do primeiro teste
+### Convenções de combate
 
 - Reposicionar custa a ação do iniciador. Trocar de posição atualiza as passivas imediatamente. Recalcular a iniciativa só na abertura da próxima rodada.
 - Provocar dura até a próxima ação do afetado e termina se o provocador sair. Um segundo status individual falha sem apagar o anterior. O dano direto do golpe continua válido.
@@ -337,7 +366,7 @@ Para golpes físicos, usar ATK e DEF efetivos. Para especiais, usar SP.ATK e SP.
 | Estágios definidos | −3 a +3. Cada estágio vale 10% da base treinada para ATK, DEF, SP.ATK e SP.DEF. Para SPD vale 5% |
 | Críticos | Estágios 0 a +4 com 5%, 15%, 30%, 50% e 100% de chance. Multiplicador ×1,25 |
 | STAB | ×1,20 uma vez quando o golpe corresponde ao tipo do usuário |
-| Variação | Desativada por padrão. Opção de debug entre 90% e 100% |
+| Variação | Desativada por padrão. Variação configurável entre 90% e 100% |
 | Fadiga | Começa na rodada 11 em 5% do HP máximo. Cresce 5 pontos percentuais por rodada até 100% |
 
 **Exemplo reproduzível.** Com ataque e defesa iguais, a fração é 0,5. Um golpe de poder 60 com STAB contra alvo neutro, sem crítico ou outros efeitos, causa 60 × 0,75 × 0,5 × 1,20 = **27 de dano**.

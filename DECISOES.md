@@ -1,12 +1,13 @@
 # Cozy Roadtrip • Decisões
 
-**Revisão 02 · 25/12/2026** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
+**Revisão 03 · 28/12/2026 · 0.0.8** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
 
 André define a direção do projeto. Esta revisão registra o escopo do protótipo. Os números de balanceamento são referências configuráveis para execução dos testes.
 
 ## Como trabalhar
 - Português brasileiro, direto, discordando quando houver motivo. Por quê: o objetivo é o melhor jogo, não concordância.
-- Claude: janela, carro, viagem. GPT: coleção, criaturas, motor de batalha e simulação. Por quê: dono claro por assunto.
+- André dirige o projeto. GPT responde pelo desenvolvimento integrado durante o recesso do Claude. A divisão de pastas descreve responsabilidades técnicas.
+- Conferir a versão mais recente da `main` antes de editar. Publicar diretamente nela e reservar branches para caminhos divergentes. Trabalhar sem agentes adicionais até nova orientação.
 - Não herdar código, regras ou roadmap de A Canção dos Sete. Por quê: é outro jogo.
 
 ## Aprovado
@@ -16,45 +17,64 @@ O formato principal é Desktop Companion. Reavaliar um jogo tradicional somente 
 | Decisão | Por quê |
 |---|---|
 | Godot 4.7.2, GDScript tipado, Compatibility, 30 FPS | Jogo 2D leve, que fica aberto durante o trabalho; tipagem facilita refatorar |
-| Janela sem bordas acima da barra de tarefas, 270 px em 1080p (altura única) | André testou e preferiu 270: mais espaço para cenário e carro |
-| Pixel art em 960 x 135 internos, ampliação inteira 2x | Pixels regulares e arte legível |
+| Janela sem bordas acima da barra de tarefas, faixa de 270 px em 1080p, expansível para painéis | André testou e preferiu 270: mais espaço para cenário e carro |
+| Pixel art em 960 × 135 de referência, escala 2× em 1080p | Pixels regulares e arte legível |
 | Carro de 224 x 78 | O 48 px inicial de altura era arbitrário; o maior dá espaço ao motorista |
 | Ostra Burocrata: sedã inspirado em um tipo de carro dos anos 80, sem marca original | Evocar a época sem usar nome ou marca |
 | Estética pixel art, com Nausicaä e Hora de Aventura só como inspiração | Arte própria |
-| Velocidade média = multiplicador 2,0; bônus a aumentam | Foi a mais interessante no teste |
+| Velocidade inicial de 60 km/h, alternável entre 30, 60 e 90 km/h | Foi a mais interessante no teste |
 | Arte substituível sem refazer o código | As imagens atuais (geradas no Gemini) são provisórias |
-| Criaturas, por enquanto, só numa janela de coleção com características | Validar a coleção antes de desenhar passageiros |
+| Passageiros visuais adiados | Validar a coleção antes de desenhar passageiros |
 
-## Estado da 0.0.1
-Janela testada por André no Windows, sem incômodos. Escalas de 125% e 150% e consumo de CPU/GPU: sem resultado registrado.
+## Estado da versão 0.0.8
 
-## Direções das discussões anteriores
-- Exploração automática e coleção, com duelos 2x2 opcionais contra IA. Por quê: servir a quem só olha às vezes e a quem quer jogar.
-- A ausência nunca inutiliza o veículo nem pressiona o jogador. Por quê: é um jogo para acompanhar o trabalho.
-- Cronômetro de foco opcional e sem bônus. Por quê: não punir quem não usa.
-- Venda manual; favoritos e shinies protegidos. Por quê: evitar perdas acidentais.
+A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem e restaura a pausa anterior ao sair. O jogador pode deixar encontros reservados sem prazo. Não há progresso com o aplicativo fechado.
 
-## Limites do protótipo
+### Ritmo de viagem
 
-A viagem mantém seu desenvolvimento separado. Recompensas por distância, bônus de velocidade, agrados de recrutamento, montagem do cenário por peças, economia, durabilidade, ciclo de luz e progresso com o aplicativo fechado pertencem à frente de Viagem. O teste isolado do combate usa equipes locais.
+| Gatilho | Efeito |
+|---|---|
+| 6 minutos em movimento | +1 agrado |
+| 10 minutos em movimento | Encontro comum. Intervalo reduzido para testes |
+| A cada 5 km | +1 de afinidade para cada integrante da equipe ativa, até 100 |
+| 10 km após enviar uma criatura em expedição | Retorno com dois agrados |
+| A cada 25 km | A vanguarda traz um agrado ou dois se tiver pelo menos 50 de afinidade |
+| A cada 50 km | Encontro especial, se houver vaga |
+
+A barra acompanha o ciclo de 50 km. A 60 km/h, são 50 minutos em movimento. Acelerar altera o tempo até os marcos por distância. Os intervalos de 6 e 10 minutos permanecem iguais. Quando os encontros coincidem, o especial é processado primeiro. Com três grupos reservados, novos encontros são ignorados.
+
+### Encontros e recrutamento
+
+Cada grupo tem três formas básicas distintas. Os IVs e o brilho são sorteados na geração. A chance shiny por indivíduo é 1/512 no comum e 1/32 no especial. A vitória libera uma tentativa independente por criatura, com **20% de sucesso e custo de um agrado**. Guardar mantém as tentativas restantes e ocupa a vaga. Dispensar exige confirmação. Derrota, empate ou fuga confirmada encerram o encontro. [Manual de recrutamento](BESTIARIO.md#encontros-e-captura).
+
+### Navegação e progresso
+
+- **Criaturas** reúne Ficha, Organizar, Equipe, Treino, Bestiário e Tipos. A ficha permite comparar indivíduos. O bestiário mantém descobertas após libertação e mostra as passivas e os quatro golpes. Tipos exibe as 49 relações do combate.
+- **Viagem** reúne expedições e afinidade. A rota atual é Floresta dos Fungos. **Diário** reúne notas, marcos, capturas relevantes, recordes, evoluções e conquistas. Ambos abrem diretamente na estrada.
+- A coleção aceita duplicatas sem limite artificial. Há busca, filtros, ordenação, favoritos, apelidos e libertação individual ou em lote com confirmação. Favoritos, integrantes da equipe ativa ou de formações salvas e criaturas em expedição ficam protegidos. **Shiny por si só não bloqueia libertação nem consumo.**
+- A equipe ativa e até três formações salvas usam IDs individuais. Vitórias, derrotas e nocautes diretos são registrados com a equipe personalizada, inclusive em F5. Sortear equipes desativa esse registro.
+
+### Propostas e pontos em aberto
+
+Passageiros visuais, cronômetro de foco opcional sem bônus, venda manual, proteção automática de shinies, novas rotas, economia, durabilidade e ciclo de luz continuam fora da versão atual. Personalidades, tamanhos e ovos estão adiados. A faixa inicial foi testada por André no Windows. Permanecem em aberto a avaliação em escalas de 125% e 150% e o perfil de CPU/GPU.
 
 ## Monster Taming
 
-Sete linhas evolutivas, com as formas básicas no primeiro teste. Ver [fichas, golpes e parâmetros](BESTIARIO.md). Os arquétipos ajudam a distribuir atributos e são independentes do elemento.
+Sete linhas evolutivas, com sete formas básicas e sete evoluções disponíveis. Ver [fichas, golpes e parâmetros](BESTIARIO.md). Os arquétipos ajudam a distribuir atributos e são independentes do elemento.
 
 ### Coleção e equipe
 
 - Começar com sete espécies monotipo, uma por tipo. A estrutura admite um segundo tipo futuramente. A essência da criatura determina o tipo, independentemente da anatomia.
 - Sem níveis. Atributos base de HP, ATK, DEF, SP.ATK, SP.DEF e SPD. IVs representam potencial individual e EVs representam treinamento.
 - Cada criatura equipa quatro golpes de efeito fixo e uma passiva com efeitos distintos na vanguarda e na retaguarda. Apenas o efeito da posição atual fica ativo.
-- Cada equipe leva três indivíduos de espécies diferentes. Dois entram em campo e o terceiro começa oculto na reserva. A restrição de espécie vale para a equipe. A coleção aceita repetidos.
+- Cada equipe leva três indivíduos de linhagens diferentes. Dois entram em campo e o terceiro começa oculto na reserva. A restrição de linhagem vale para a equipe. A coleção aceita repetidos.
 - Duelo opcional contra IA, com controle manual ou automático. As velocidades 1x, 2x e 4x afetam apenas a apresentação.
 
 ### Passageiros e treinamento
 
-- Passageiros são apenas visuais e escolhidos no menu de criaturas, independentemente da equipe de batalha. Por quê: o jogador organiza a tática sem abrir mão das criaturas que acha mais bonitas. A exibição no carro fica para uma versão futura.
+- Na proposta futura, passageiros serão apenas visuais e escolhidos no menu de criaturas, independentemente da equipe de batalha. Por quê: o jogador organiza a tática sem abrir mão das criaturas que acha mais bonitas. A exibição no carro fica para uma versão futura.
 - A ordem da equipe é definida no menu de criaturas.
-- Evoluir custa uma duplicata da mesma espécie. Cada +1 EV no atributo escolhido custa outra duplicata. Nunca somar pontos diretamente ao atributo base. O perfil inicial limita cada atributo a 20 EVs e o total a 40. Evoluir e maximizar o treino a partir de zero custa 41 duplicatas.
+- Evoluir consome uma duplicata da mesma espécie. Treinar consome um doador marcado e oferece 5 EVs da mesma linhagem, 3 do mesmo tipo em outra linhagem ou 2 de outro tipo. Limites de 20 por atributo e 40 no total. O excedente é descartado. Se nenhum ponto couber, o doador permanece.
 - Os quatro golpes são fixos no protótipo. A ideia do treinador pago nas cidades pertence a uma expansão futura. A herança shiny também fica fora desta entrega.
 
 ### Rodada e formação
@@ -70,7 +90,7 @@ A fadiga existe para impedir duelos infinitos. A meta de duração é de até 16
 
 ### Tipos e efetividade
 
-Grade de referência para o primeiro teste. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
+Matriz da versão 0.0.8. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
 
 | Tipo | Abrangência | Forte contra | Fraco contra |
 |---|---|---|---|
@@ -120,7 +140,7 @@ Grade de referência para o primeiro teste. Cada linha representa o atacante. As
 | SPD | Ordenar antes de arredondar para exibição. Testar atualização da fila na rodada seguinte |
 | Crítico | Estágios 0 a +4 com 5%, 15%, 30%, 50% e 100% de chance. Dano ×1,25 |
 | STAB e tipo | STAB ×1,20 uma vez se o golpe coincidir com um tipo do usuário. Fraqueza ×1,50, resistência ×0,75 e neutro ×1 |
-| Variação de dano | Começar desativada. Comparar com 90% a 100% pelo controle de debug |
+| Variação de dano | Começar desativada. Comparar com 90% a 100% pelo perfil de balanceamento |
 | Fadiga | Começar na rodada 11 com 5% do HP máximo e somar 5 pontos percentuais por rodada até 100% |
 
 ### Referência de implementação
