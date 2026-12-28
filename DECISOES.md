@@ -1,8 +1,8 @@
 # Cozy Roadtrip • Decisões
 
-**Revisão 03 · 28/12/2026 · 0.0.8** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
+**Revisão 04 · 28/12/2026 · 0.0.8** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
 
-André define a direção do projeto. Esta revisão registra o escopo do protótipo. Os números de balanceamento são referências configuráveis para execução dos testes.
+André define a direção do projeto. Esta revisão registra o escopo do protótipo. A chance de captura de **20% por criatura está aprovada**. Os intervalos de **6 minutos por agrado** e **10 minutos por encontro comum** são provisórios e servem apenas para testes. Só devem ser tratados como definitivos após aprovação explícita de André.
 
 ## Como trabalhar
 - Português brasileiro, direto, discordando quando houver motivo. Por quê: o objetivo é o melhor jogo, não concordância.
@@ -34,18 +34,18 @@ A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem 
 
 | Gatilho | Efeito |
 |---|---|
-| 6 minutos em movimento | +1 agrado |
-| 10 minutos em movimento | Encontro comum. Intervalo reduzido para testes |
+| 6 minutos em movimento (provisório) | +1 agrado |
+| 10 minutos em movimento (provisório) | Encontro comum |
 | A cada 5 km | +1 de afinidade para cada integrante da equipe ativa, até 100 |
 | 10 km após enviar uma criatura em expedição | Retorno com dois agrados |
 | A cada 25 km | A vanguarda traz um agrado ou dois se tiver pelo menos 50 de afinidade |
 | A cada 50 km | Encontro especial, se houver vaga |
 
-A barra acompanha o ciclo de 50 km. A 60 km/h, são 50 minutos em movimento. Acelerar altera o tempo até os marcos por distância. Os intervalos de 6 e 10 minutos permanecem iguais. Quando os encontros coincidem, o especial é processado primeiro. Com três grupos reservados, novos encontros são ignorados.
+A barra acompanha o ciclo de 50 km. A 60 km/h, são 50 minutos em movimento. Acelerar altera o tempo até os marcos por distância. A velocidade do carro não altera os dois intervalos provisórios. Quando os encontros coincidem, o especial é processado primeiro. Com três grupos reservados, novos encontros são ignorados.
 
 ### Encontros e recrutamento
 
-Cada grupo tem três formas básicas distintas. Os IVs e o brilho são sorteados na geração. A chance shiny por indivíduo é 1/512 no comum e 1/32 no especial. A vitória libera uma tentativa independente por criatura, com **20% de sucesso e custo de um agrado**. Guardar mantém as tentativas restantes e ocupa a vaga. Dispensar exige confirmação. Derrota, empate ou fuga confirmada encerram o encontro. [Manual de recrutamento](BESTIARIO.md#encontros-e-captura).
+Cada grupo tem três formas básicas distintas. Os IVs e o brilho são sorteados na geração. A chance shiny por indivíduo é 1/512 no comum e 1/32 no especial. A vitória libera uma tentativa independente por criatura, ao custo de um agrado. **Chance de captura aprovada em 20% por tentativa.** Guardar mantém as tentativas restantes e ocupa a vaga. Dispensar exige confirmação. Derrota, empate ou fuga confirmada encerram o encontro. [Manual de recrutamento](BESTIARIO.md#encontros-e-captura).
 
 ### Navegação e progresso
 
