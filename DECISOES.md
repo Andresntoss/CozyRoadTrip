@@ -34,7 +34,7 @@ A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem 
 
 Um dia dura 60 minutos de viagem em movimento, independentemente da velocidade. A jornada começa às 08h. Amanhecer das 05h às 07h, dia até 17h, entardecer até 19h e noite até 05h. Os faróis acompanham a luz. Chuva, neblina, estrelas e meteoros são apenas visuais.
 
-Parâmetros provisórios de teste por trecho de três minutos de relógio real em movimento: 65% de céu limpo, 20% de chuva e 15% de neblina. A transição dura 15 segundos. A chuva de meteoros tem sorteio de 5% por trecho, com uma janela de 30 segundos restrita à noite limpa. F8 percorre prévias sem gravar o modo de teste.
+Parâmetros provisórios de teste por trecho de três minutos de relógio real em movimento: 65% de céu limpo, 20% de chuva e 15% de neblina. A transição dura 15 segundos. A chuva de meteoros tem sorteio de 5% por trecho, com uma janela de 30 segundos restrita à noite limpa. O botão Debug abaixo do X reúne atalhos e prévias clicáveis. Natural restaura o ciclo. F8 fica livre para o editor.
 
 ### Ritmo de viagem
 

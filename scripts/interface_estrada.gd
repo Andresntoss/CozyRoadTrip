@@ -20,6 +20,8 @@ var _botao_fechar_painel: Button
 var _botoes := HBoxContainer.new()
 var _painel := PanelContainer.new()
 var _hud := preload("res://scripts/velocimetro.gd").new()
+var debug := preload("res://scripts/painel_debug.gd").new()
+var _botao_debug: Button
 var _previa := Label.new()
 var _info := Label.new()
 var encontros := Painel.new()
@@ -42,6 +44,7 @@ func configurar(mundo: World, inv: Inventario, recruta: Recrutamento, save: Salv
 func _montar_interface() -> void:
 	_painel.add_child(encontros)
 	_painel.add_child(_colecao)
+	_painel.add_child(debug)
 	_painel.visible = false
 	add_child(_painel)
 	add_child(_hud)
@@ -55,6 +58,10 @@ func _montar_interface() -> void:
 	_botao_fixar = _botao("Fixar", fixar.emit)
 	_botao("_", func() -> void: get_window().mode = Window.MODE_MINIMIZED)
 	_botao("X", func() -> void: get_tree().quit())
+	_botao_debug = _botao("Debug",_abrir.bind("debug"))
+	_botao_debug.reparent(self)
+	_botao_debug.tooltip_text = "Atalhos e prévias do clima"
+	_botao_debug.reset_size()
 	# Fechar o painel ativo.
 	_botao_fechar_painel = _botao("X", _alternar_painel)
 	_botao_fechar_painel.reparent(self)
@@ -96,7 +103,8 @@ func atualizar() -> void:
 	_posicionar_hud()
 	encontros.limpar_ofertas()
 	_colecao.visible = _secao in ["criaturas","viagem","diario"]
-	encontros.visible = not _colecao.visible
+	debug.visible = _secao == "debug"
+	encontros.visible = not (_colecao.visible or debug.visible)
 	match _secao:
 		"inventario":
 			encontros.inventario("%s: %d" % [Inventario.NOMES[Inventario.AGRADO], total])
@@ -132,6 +140,8 @@ func _posicionar_hud() -> void:
 	var escala := minf(1.0,largura / maxf(1.0,_botoes.size.x))
 	_botoes.scale = Vector2.ONE * escala
 	_botoes.position = Vector2(_mundo.largura-4-_botoes.size.x*escala,y)
+	_botao_debug.scale = _botoes.scale
+	_botao_debug.position = Vector2(_mundo.largura-4-_botao_debug.size.x*escala,y+ceili(_botoes.size.y*escala)+2)
 	if _botoes.position.x < _hud.LARGURA + 8:
 		y += ceili(_botoes.size.y*escala)+3
 	_hud.position = Vector2(4,y)
@@ -182,4 +192,4 @@ func atualizar_quilometro() -> void:
 		_colecao.tick()
 
 func previa_clima(nome: String) -> void:
-	_previa.text = "F8 • Prévia • " + nome if nome else ""
+	_previa.text = "Debug • Prévia • " + nome if nome else ""

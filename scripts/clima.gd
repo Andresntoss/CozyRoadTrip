@@ -35,8 +35,10 @@ func _sortear(bloco: int) -> int:
 	var valor := rng.randf()
 	return 1 if valor < 0.20 else (2 if valor < 0.35 else 0)
 
-func alternar() -> void:
-	previa = (previa+1)%PREVIAS.size()
+func selecionar(indice: int) -> void:
+	if indice < 0 or indice >= PREVIAS.size():
+		return
+	previa = indice
 	avancar(0.0)
 
 func avancar(delta: float) -> void:

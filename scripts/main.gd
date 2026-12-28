@@ -53,6 +53,8 @@ func _ready() -> void:
 	_interface.encontros.batalhar.connect(_iniciar_duelo)
 	_interface.redimensionar.connect(_aplicar_janela)
 	_interface.acelerar.connect(_acelerar)
+	_interface.debug.executar.connect(_executar)
+	_interface.debug.clima_escolhido.connect(_prever_clima)
 	_interface.fixar.connect(_alternar_topo)
 	get_window().always_on_top = true
 	_interface.cor_topo(true)
@@ -106,7 +108,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var tecla := event as InputEventKey
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
-	if tecla.keycode == KEY_F5 or (_duelo != null and tecla.keycode == KEY_ESCAPE):
+	_executar(tecla.keycode)
+
+func _prever_clima(indice: int) -> void:
+	_mundo.clima.selecionar(indice)
+	_mundo.queue_redraw()
+	_interface.previa_clima(_mundo.clima.PREVIAS[indice] if indice else "")
+
+func _executar(codigo: Key) -> void:
+	if codigo == KEY_F5 or (_duelo != null and codigo == KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
 		if _duelo != null:
 			_duelo.pedir_saida()
@@ -115,15 +125,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if _duelo != null:
 		return
-	match tecla.keycode:
+	match codigo:
 		KEY_F1: _interface.alternar_info()
 		KEY_F2: _alternar_topo()
 		KEY_F4: _acelerar()
 		KEY_F6: _inventario.adicionar(Inventario.AGRADO) # apenas para teste
-		KEY_F8:
-			_mundo.clima.alternar()
-			_mundo.queue_redraw()
-			_interface.previa_clima(_mundo.clima.PREVIAS[_mundo.clima.previa] if _mundo.clima.previa else "")
 		KEY_F7:
 			if _recrutamento.encontros().size() >= Recrutamento.LIMITE:
 				_interface.reserva_cheia()

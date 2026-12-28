@@ -44,13 +44,37 @@ func testar() -> void:
 	mundo._process(150.0)
 	conferir(mundo.clima.tempo==antes+150.0 and mundo.clima.hora==9.0,"Independência da velocidade")
 	mundo.pausado = true
+	var ui := jogo._interface
+	mundo.largura = 960
+	ui.dimensionar(1)
+	await process_frame
+	var fechar := ui._botoes.get_child(-1) as Button
+	var rect := ui._botao_debug.get_global_rect()
+	var x := fechar.get_global_rect()
+	conferir(fechar.text=="X" and absf(rect.end.x-x.end.x)<1 and rect.position.y>=x.end.y,"Debug abaixo do X")
+	ui._botao_debug.pressed.emit()
+	await process_frame
+	mundo.largura = 960
+	ui.dimensionar(1)
+	await process_frame
+	for botao: Button in ui.debug.climas:
+		conferir(ui._painel.get_global_rect().encloses(botao.get_global_rect()),"Área de prévia")
+	conferir(ui.debug.is_visible_in_tree(),"Abrir Debug")
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_F8
+	ev.pressed = true
+	root.push_input(ev)
+	conferir(mundo.clima.previa==0,"F8 livre")
 	for i in Clima.PREVIAS.size():
-		var ev := InputEventKey.new()
-		ev.keycode = KEY_F8
-		ev.pressed = true
-		root.push_input(ev)
+		var indice := (i+1)%Clima.PREVIAS.size()
+		ui.debug.climas[indice].pressed.emit()
 		await process_frame
-		conferir(mundo.clima.previa==(i+1)%Clima.PREVIAS.size(),"F8")
+		conferir(mundo.clima.previa==indice,"Prévia pelo painel")
+	var saldo := jogo._inventario.quantidade(Main.Inventario.AGRADO)
+	ui.debug.comandos[KEY_F6].pressed.emit()
+	conferir(jogo._inventario.quantidade(Main.Inventario.AGRADO)==saldo+1,"Agrado pelo painel")
+	ui.debug.comandos[KEY_ESCAPE].pressed.emit()
+	conferir(not ui.painel_aberto(),"Fechar Debug")
 	conferir(mundo.clima.tempo==antes+150.0 and mundo.clima.hora==9.0,"Pausa e retorno da prévia")
 	print("Clima • %d falhas" % falhas)
 	quit(int(falhas>0))

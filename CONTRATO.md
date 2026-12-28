@@ -37,7 +37,7 @@ Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Comp
 | Espaço | Pausa ou retoma a viagem |
 | F5 | Abre ou fecha o duelo local. Em encontro ativo segue a confirmação de fuga |
 | F6 e F7 | Adicionam um agrado e forçam um encontro comum para testes |
-| F8 | Alterna entre amanhecer, chuva, neblina, entardecer, noite, meteoros, chuva noturna e modo natural |
+| Debug, abaixo do X | Executa os atalhos por clique e seleciona diretamente uma prévia de clima. Natural retoma o ciclo. O jogo não intercepta F8 |
 | Esc | Fecha o painel, sai do duelo local ou pede confirmação de fuga no selvagem |
 
 ## Fluxo de viagem e encontros
