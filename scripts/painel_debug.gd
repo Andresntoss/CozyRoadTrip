@@ -1,7 +1,9 @@
 extends Control
 ## Os botões e o teclado usam o mesmo despachante em Main.
 signal executar(tecla: Key)
+signal trafego_escolhido(indice: int)
 signal clima_escolhido(indice: int)
+const Trafego = preload("res://scripts/trafego.gd")
 const Clima = preload("res://scripts/clima.gd")
 const ACOES := {
 	KEY_F1:"F1   •   FPS e escala",
@@ -14,6 +16,7 @@ const ACOES := {
 	KEY_ESCAPE:"Esc   •   Fechar painel"
 }
 var _conteudo := Control.new()
+var trafego: Array[Button] = []
 var climas: Array[Button] = []
 var comandos := {}
 
@@ -35,19 +38,27 @@ func _ready() -> void:
 		b.pressed.connect(clima_escolhido.emit.bind(i))
 		climas.append(b)
 	climas[0].button_pressed = true
+	for i in Trafego.NOMES.size():
+		var b := _botao(Trafego.NOMES[i],0,22)
+		b.position = Vector2(754,22+i*27)
+		b.size = Vector2(154,24)
+		b.pressed.connect(trafego_escolhido.emit.bind(i))
+		trafego.append(b)
+	_titulo("TRÁFEGO",2).position.x = 754
 	resized.connect(_ajustar)
 	_ajustar()
 
 func _ajustar() -> void:
 	_conteudo.scale = Vector2.ONE * clampf((size.x-30)/920.0,0.0,1.0)
 
-func _titulo(txt: String,y: int) -> void:
+func _titulo(txt: String,y: int) -> Label:
 	var l := Label.new()
 	l.text = txt
 	l.position = Vector2(10,y)
 	l.add_theme_font_size_override("font_size",11)
 	l.add_theme_color_override("font_color",Color("77eddb"))
 	_conteudo.add_child(l)
+	return l
 
 func _botao(txt: String,i: int,y: int) -> Button:
 	var b := Button.new()
@@ -55,6 +66,6 @@ func _botao(txt: String,i: int,y: int) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size",11)
 	_conteudo.add_child(b)
-	b.position = Vector2(9+227*(i%4),y+27*floori(i/4.0))
-	b.size = Vector2(222,24)
+	b.position = Vector2(9+184*(i%4),y+27*floori(i/4.0))
+	b.size = Vector2(180,24)
 	return b

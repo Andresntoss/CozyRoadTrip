@@ -10,6 +10,7 @@ const POS_MOTORISTA := Vector2(113, 11)
 const MARGEM_CARRO := 10
 const CEU: Array[Color] = [Color("aec3c1"), Color("e8d3b4"), Color("fcecc8")]
 
+var trafego := preload("res://scripts/trafego.gd").new()
 var clima := preload("res://scripts/clima.gd").new()
 var ar := preload("res://scripts/atmosfera.gd").new(clima)
 var largura := 960
@@ -33,6 +34,7 @@ func _process(delta: float) -> void:
 	if pausado:
 		return
 	clima.avancar(delta)
+	trafego.avancar(delta,largura,multiplicador)
 	_tempo += delta * multiplicador
 	_distancia += delta * multiplicador
 	queue_redraw()
@@ -48,7 +50,9 @@ func _draw() -> void:
 		if camada[0] == "arvores":
 			ar.bruma(self,largura,119,0.46)
 			ar.gotas(self,largura,false,multiplicador)
+	trafego.desenhar(self,false,ar.luz(true),clima.noite)
 	_desenhar_carro()
+	trafego.desenhar(self,true,ar.luz(true),clima.noite)
 	_desenhar_camada(CAMADA_FRENTE[0], CAMADA_FRENTE[1])
 	ar.bruma(self,largura,135,0.18)
 	ar.gotas(self,largura,true,multiplicador)

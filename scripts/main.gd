@@ -54,6 +54,7 @@ func _ready() -> void:
 	_interface.redimensionar.connect(_aplicar_janela)
 	_interface.acelerar.connect(_acelerar)
 	_interface.debug.executar.connect(_executar)
+	_interface.debug.trafego_escolhido.connect(_prever_trafego)
 	_interface.debug.clima_escolhido.connect(_prever_clima)
 	_interface.fixar.connect(_alternar_topo)
 	get_window().always_on_top = true
@@ -109,6 +110,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if tecla == null or not tecla.pressed or tecla.echo:
 		return
 	_executar(tecla.keycode)
+
+func _prever_trafego(indice: int) -> void:
+	_mundo.trafego.iniciar(indice,_mundo.largura)
 
 func _prever_clima(indice: int) -> void:
 	_mundo.clima.selecionar(indice)
