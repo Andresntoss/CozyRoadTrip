@@ -12,6 +12,12 @@ func verificar(ok: bool, caso: String) -> void:
 		erros += 1
 
 func testar() -> void:
+	for i in 120:
+		var fase := TAU*i/120.0
+		var quadril := Vector2(25,25+roundf(0.65*sin(2*fase)))
+		var pe := Trafego.Ciclista.EIXO+Vector2.from_angle(fase)*6.5+Vector2(-3,-4)
+		var joelho := Trafego.Ciclista.joelho(quadril,pe)
+		verificar(joelho.x>quadril.x and is_equal_approx(joelho.distance_to(quadril),17.0) and is_equal_approx(joelho.distance_to(pe),17.0),"Pedalada contínua")
 	var jogo := Main.new()
 	jogo.salvamento = Main.Salvamento.new()
 	jogo.salvamento.pode_gravar = false
@@ -46,7 +52,9 @@ func testar() -> void:
 			var cruzamentos := 0
 			for i in 2400:
 				var x := t.x
+				var anterior := t.percurso
 				t.avancar(1.0/30,960,ritmo)
+				verificar(t.percurso>=anterior,"Giro para a frente")
 				if t.fase==Trafego.Fase.LADO:
 					lado += 1
 				if (x<480) != (t.x<480):

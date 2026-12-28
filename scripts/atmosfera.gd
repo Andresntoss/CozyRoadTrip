@@ -64,14 +64,15 @@ func bruma(tela: Node2D,w: int,altura: int,forca: float) -> void:
 		var x := fposmod(p.x*(w+240)-c.tempo*forca*38,w+240)-120
 		tela.draw_circle(Vector2(x,altura-22+p.y*25).round(),75.0,Color(tom,tom.a*0.12))
 
-func gotas(tela: Node2D,w: int,perto: bool,ritmo: float) -> void:
+func gotas(tela: Node2D,w: int,perto: bool,ritmo: float,distancia: float) -> void:
 	if c.chuva <= 0.001:
 		return
-	var v := Vector2(-42-42*ritmo,244 if perto else 162)
+	var arrasto := 82.0 if perto else 48.0
+	var v := Vector2(-30-arrasto*ritmo,244 if perto else 162)
 	var cor := Color(0.75,0.88,1.0,c.chuva*(0.56 if perto else 0.34))
 	for i in mini(300,w/(7 if perto else 4)):
 		var p := _pontos[i+(300 if perto else 0)]
-		var pos := Vector2(fposmod(p.x*(w+20)+v.x*c.tempo,w+20),fposmod(p.y*154+v.y*c.tempo,154)-12)
+		var pos := Vector2(fposmod(p.x*(w+20)-30*c.tempo-arrasto*distancia,w+20),fposmod(p.y*154+v.y*c.tempo,154)-12)
 		tela.draw_line(pos.round(),(pos+v*(0.035 if perto else 0.024)).round(),cor,1.0)
 
 func farois(tela: Node2D,base: Vector2) -> void:

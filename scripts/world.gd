@@ -3,14 +3,15 @@ extends Node2D
 
 const ALTURA_CENA := 135
 # [arquivo, velocidade em px internos por segundo], do fundo para a frente
-const CAMADAS_FUNDO: Array = [["nuvens", 1.0], ["montanhas", 2.0], ["ruinas", 4.0], ["arvores", 10.0], ["estrada", 40.0]]
-const CAMADA_FRENTE: Array = ["grama", 55.0]
+const Trafego = preload("res://scripts/trafego.gd")
+const CAMADAS_FUNDO: Array = [["nuvens", 1.0], ["montanhas", 2.0], ["ruinas", 6.0], ["arvores", 18.0], ["estrada", Trafego.PISTA]]
+const CAMADA_FRENTE: Array = ["grama", 148.0]
 const RODAS: Array[Vector2] = [Vector2(57, 58.5), Vector2(184, 58.5)]
 const POS_MOTORISTA := Vector2(113, 11)
 const MARGEM_CARRO := 10
 const CEU: Array[Color] = [Color("aec3c1"), Color("e8d3b4"), Color("fcecc8")]
 
-var trafego := preload("res://scripts/trafego.gd").new()
+var trafego := Trafego.new()
 var clima := preload("res://scripts/clima.gd").new()
 var ar := preload("res://scripts/atmosfera.gd").new(clima)
 var largura := 960
@@ -19,7 +20,6 @@ var multiplicador := 2.0 # velocidade média do jogo
 var pausado := false
 
 var _distancia := 0.0
-var _tempo := 0.0
 var _texturas: Dictionary = {}
 
 
@@ -35,7 +35,6 @@ func _process(delta: float) -> void:
 		return
 	clima.avancar(delta)
 	trafego.avancar(delta,largura,multiplicador)
-	_tempo += delta * multiplicador
 	_distancia += delta * multiplicador
 	queue_redraw()
 
@@ -49,13 +48,14 @@ func _draw() -> void:
 			ar.bruma(self,largura,112,0.68)
 		if camada[0] == "arvores":
 			ar.bruma(self,largura,119,0.46)
-			ar.gotas(self,largura,false,multiplicador)
+			ar.gotas(self,largura,false,multiplicador,_distancia)
 	trafego.desenhar(self,false,ar.luz(true),clima.noite)
 	_desenhar_carro()
 	trafego.desenhar(self,true,ar.luz(true),clima.noite)
 	_desenhar_camada(CAMADA_FRENTE[0], CAMADA_FRENTE[1])
 	ar.bruma(self,largura,135,0.18)
-	ar.gotas(self,largura,true,multiplicador)
+	ar.gotas(self,largura,true,multiplicador,_distancia)
+	_particulas()
 
 
 func _desenhar_ceu() -> void:
@@ -89,17 +89,35 @@ func _desenhar_carro() -> void:
 	var roda: Texture2D = _texturas["roda"]
 	var base := Vector2((largura - carro.get_width()) / 2, ALTURA_CENA - carro.get_height() - MARGEM_CARRO)
 	# Só a carroceria balança 1 px; as rodas ficam na estrada.
-	var balanco := Vector2(0, 1 if sin(_tempo * 7.0) > 0.6 else 0)
+	var percurso := _distancia*Trafego.PISTA
+	var balanco := Vector2(0,roundf(0.51*sin(percurso*0.036)+0.34*sin(percurso*0.081)))
 	draw_texture(_texturas["motorista"], base + POS_MOTORISTA + balanco,ar.luz(true))
 	draw_texture(carro, base + balanco,ar.luz(true))
 	# roda.png: quadros quadrados lado a lado.
 	var lado := roda.get_height()
-	var quadro := int(_tempo * 16.0) % (roda.get_width() / lado)
+	var quadro := int(percurso/9.5) % (roda.get_width() / lado)
 	for centro: Vector2 in RODAS:
 		var destino := Rect2(base + centro - Vector2(lado, lado) / 2.0, Vector2(lado, lado))
 		draw_texture_rect_region(roda, destino.abs(), Rect2(quadro * lado, 0, lado, lado),ar.luz(true))
+		var marca := base+centro+Vector2.from_angle(percurso/15.0)*8
+		draw_rect(Rect2(marca.round(),Vector2(2,1)),Color(0.93,0.90,0.85,0.75)*ar.luz(true))
 	ar.farois(self,base+balanco)
 
 
 static func kmh(ritmo: float) -> int:
 	return roundi(ritmo * 30.0)
+
+func _particulas() -> void:
+	var percurso := _distancia*Trafego.PISTA
+	var cor := ar.luz(true)
+	# Folhas baixas no acostamento e poeira curta junto à roda traseira.
+	for i in 5:
+		var x := fposmod(i*347.0-percurso*1.19,largura+520.0)-120
+		var y := 126.0+sin(percurso*0.047+i)*3.0
+		draw_line(Vector2(x,y).round(),Vector2(x+4,y+sin(i+percurso*0.08)*2).round(),Color("c1a45b")*cor,2)
+	if clima.chuva>0.3:
+		return
+	for i in 7:
+		var fase := fposmod(percurso/75.0+i*0.39,1.0)
+		var p := Vector2(largura*0.5-60-fase*68,121-fase*(3+i))
+		draw_rect(Rect2(p.round(),Vector2(2+i%3,1)),Color(0.94,0.81,0.59,(1.0-fase)*0.44)*cor)
