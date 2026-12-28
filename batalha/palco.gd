@@ -23,6 +23,16 @@ const REGIOES_EVO := {
 }
 const PES := [Vector2(516,507),Vector2(258,480),Vector2(818,314),Vector2(1074,345)]
 const SHINY = preload("res://arte/batalha/Battle_pose_Shiny.webp")
+const EVO_SHINY = preload("res://arte/batalha/Evolution_Battle_Shiny.webp")
+const REGIOES_EVO_SHINY := {
+	"marevia":[Rect2i(6,54,253,222),Rect2i(9,336,228,240)],
+	"brasalha":[Rect2i(300,34,179,244),Rect2i(283,338,169,232)],
+	"zo_lito":[Rect2i(497,53,165,223),Rect2i(497,346,164,225)],
+	"ciclora":[Rect2i(670,83,199,195),Rect2i(685,376,179,192)],
+	"micelino":[Rect2i(884,57,200,220),Rect2i(881,355,197,217)],
+	"montarco":[Rect2i(1121,68,178,207),Rect2i(1117,365,179,208)],
+	"fuliastro":[Rect2i(1339,47,168,229),Rect2i(1316,347,203,226)]
+}
 static var raras := {}
 static var poses := {}
 var atores := {}
@@ -88,10 +98,12 @@ static func ancora(i:int, posto:int) -> Vector2:
 func adicionar(i: int,id: String,posto: int,ativo: bool,alvo: bool,shiny := false) -> Rect2:
 	var evoluiu := REGIOES_EVO.has(id)
 	var costas := i<3
-	# A folha rara usa o mesmo enquadramento das formas básicas.
-	if shiny and not evoluiu and raras.is_empty():
-		_recortar(SHINY,REGIOES,true,raras)
-	var conjunto: Dictionary = raras if shiny and raras.has(id) else poses
+	if shiny and not raras.has(id):
+		if evoluiu:
+			_recortar(EVO_SHINY,REGIOES_EVO_SHINY,false,raras)
+		else:
+			_recortar(SHINY,REGIOES,true,raras)
+	var conjunto: Dictionary = raras if shiny else poses
 	var tex: Texture2D = conjunto[id][1 if costas else 0]
 	var pe := ancora(i,posto)
 	var caixa := Vector2(218,198) if costas else Vector2(165,151)
