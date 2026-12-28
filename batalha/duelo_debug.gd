@@ -187,8 +187,7 @@ func _carta(i: int, pos: int) -> void:
 	if f.hp <= 0:
 		_rotulo("Vaga livre",x+14,y+20,206,45,19,SUAVE)
 		return
-	var base := motor_linhagem(f.id)
-	var r := _palco.adicionar(i,base,f.id!=base,pos,ativo,alvo)
+	var r := _palco.adicionar(i,f.id,pos,ativo,alvo)
 	var tipo: String = motor.calculo.dados.formas[f.id].tipo
 	var posto := "Vanguarda" if pos==0 else "Retaguarda"
 	if alvo:

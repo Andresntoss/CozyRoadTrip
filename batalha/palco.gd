@@ -11,6 +11,16 @@ const REGIOES := {
 	"ferruxo":[Rect2i(967,149,156,193),Rect2i(967,484,156,200)],
 	"farolento":[Rect2i(1132,82,186,263),Rect2i(1127,418,191,250)]
 }
+const EVOLUCOES = preload("res://arte/batalha/Evolution_Battle.webp")
+const REGIOES_EVO := {
+	"marevia":[Rect2i(6,57,267,234),Rect2i(9,354,240,252)],
+	"brasalha":[Rect2i(315,42,186,251),Rect2i(298,364,179,236)],
+	"zo_lito":[Rect2i(523,56,174,235),Rect2i(522,364,175,237)],
+	"ciclora":[Rect2i(706,87,209,205),Rect2i(721,395,188,203)],
+	"micelino":[Rect2i(930,60,212,232),Rect2i(927,373,208,229)],
+	"montarco":[Rect2i(1180,71,188,219),Rect2i(1176,383,189,220)],
+	"fuliastro":[Rect2i(1410,49,177,241),Rect2i(1385,365,214,233)]
+}
 const PES := [Vector2(271,480),Vector2(516,519),Vector2(829,314),Vector2(1038,345)]
 static var poses := {}
 var atores := {}
@@ -20,12 +30,16 @@ var tempo := 0.0
 static func preparar() -> void:
 	if not poses.is_empty():
 		return
-	var folha := FOLHA.get_image()
+	_recortar(FOLHA,REGIOES,true)
+	_recortar(EVOLUCOES,REGIOES_EVO,false)
+
+static func _recortar(textura: Texture2D, regioes: Dictionary, separar: bool) -> void:
+	var folha := textura.get_image()
 	if folha.is_compressed():
 		folha.decompress()
-	for id: String in REGIOES:
+	for id: String in regioes:
 		poses[id] = []
-		for r: Rect2i in REGIOES[id]:
+		for r: Rect2i in regioes[id]:
 			var imagem := folha.get_region(r)
 			# Os blocos semitransparentes do fundo não pertencem aos personagens.
 			for y in r.size.y:
@@ -33,7 +47,7 @@ static func preparar() -> void:
 					var px := r.position.x+x
 					var py := r.position.y+y
 					var vizinho := false
-					if py>450:
+					if separar and py>450:
 						var corte := 563 if py<584 else 574
 						var cauda := 740 if py<568 else 760
 						match id:
@@ -66,12 +80,15 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO,a.raio+3,0,TAU,60,Color("ffcc65"),4)
 		draw_set_transform(Vector2.ZERO)
 
-func adicionar(i: int,id: String,evoluiu: bool,posto: int,ativo: bool,alvo: bool) -> Rect2:
+func adicionar(i: int,id: String,posto: int,ativo: bool,alvo: bool) -> Rect2:
+	var evoluiu := REGIOES_EVO.has(id)
 	var costas := i<3
 	var tex: Texture2D = poses[id][1 if costas else 0]
 	var pe: Vector2 = PES[posto+(0 if costas else 2)]
 	var caixa := Vector2(218,198) if costas else Vector2(165,151)
-	var escala := minf(caixa.x/tex.get_width(),caixa.y/tex.get_height())*(1.15 if evoluiu else 1.0)
+	if evoluiu:
+		caixa = Vector2(236,228) if costas else Vector2(190,174)
+	var escala := minf(caixa.x/tex.get_width(),caixa.y/tex.get_height())
 	var tamanho := tex.get_size()*escala
 	var sprite := Sprite2D.new()
 	sprite.texture = tex
@@ -81,7 +98,7 @@ func adicionar(i: int,id: String,evoluiu: bool,posto: int,ativo: bool,alvo: bool
 	sprite.position = pe
 	sprite.self_modulate = luz.lerp(Color.WHITE,0.65)
 	add_child(sprite)
-	atores[i] = {"pe":pe,"sprite":sprite,"escala":escala,"raio":tamanho.x*0.40,"ativo":ativo,"alvo":alvo,"flutua":id=="farolento"}
+	atores[i] = {"pe":pe,"sprite":sprite,"escala":escala,"raio":tamanho.x*0.40,"ativo":ativo,"alvo":alvo,"flutua":id in ["farolento","fuliastro"]}
 	return Rect2(pe-Vector2(tamanho.x/2,tamanho.y),tamanho)
 
 func _process(delta: float) -> void:

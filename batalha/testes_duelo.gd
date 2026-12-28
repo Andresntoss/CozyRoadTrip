@@ -55,6 +55,17 @@ func _teste() -> void:
 	print("arena ", d.size, " viewport ", root.size)
 	_verificar(d.size.x > 0 and d._tela.scale.x > 0, "dimensão")
 	_verificar(d._palco.atores.size()==4,"Quatro criaturas em campo")
+	var palco := d.Palco.new()
+	d.add_child(palco)
+	for id: String in d.motor.calculo.dados.formas:
+		for i in [0,3]:
+			var rect := palco.adicionar(i,id,0,false,false)
+			var sprite: Sprite2D = palco.atores[i].sprite
+			var lado := 1 if i==0 else 0
+			_verificar(sprite.texture==d.Palco.poses[id][lado] and rect.has_area(),"Pose "+id)
+			_verificar(rect.end.y==palco.atores[i].pe.y,"Sombra "+id)
+	d.remove_child(palco)
+	palco.free()
 	var esperados := [Rect2(556,551,254,67),Rect2(823,551,250,67),Rect2(556,630,254,67),Rect2(823,630,250,67),Rect2(1107,551,218,35),Rect2(1107,597,218,35),Rect2(1107,643,218,35),Rect2(949,9,111,34)]
 	for b in d._tela.get_children():
 		if b is Button:
