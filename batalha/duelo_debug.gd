@@ -98,6 +98,8 @@ func usar_fichas(fichas: Array) -> void:
 	definir_equipe(fichas.map(func(f): return motor_linhagem(f.id)))
 	for i in 3:
 		_elenco[i] = fichas[i]
+		if fichas[i].get("shiny",false):
+			brilhos.append(i)
 	_personalizado = true
 
 func motor_linhagem(id: String) -> String:
@@ -109,6 +111,7 @@ func _novo(sortear: bool) -> void:
 			for i in 3:
 				_elenco[i] = motor_linhagem(_elenco[i].id)
 			_personalizado = false
+		brilhos.clear()
 		_elenco.shuffle()
 	motor = Motor.new(Calculo.new(123))
 	motor.iniciar(_elenco.slice(0, 3), _elenco.slice(3, 6))
@@ -176,18 +179,19 @@ func _tipo(id:String) -> String:
 	return {"agua":"Água", "espirito":"Espírito"}.get(id,id.capitalize())
 
 func _carta(i: int, pos: int) -> void:
-	var x := (721 if i<3 else 139)+250*pos
-	var y := 409 if i<3 else 96
 	var f: Dictionary = _estado.pets[i]
 	var alvo := _selecionado not in ["","trocar"] and [_selecionado,i] in _acoes
 	var ativo := i == _vez
 	var clicou := _agir.bind([_selecionado,i]) if alvo else Callable()
+	var pe := Palco.ancora(i,pos)
+	var r := _palco.adicionar(i,f.id,pos,ativo,alvo) if f.hp>0 else Rect2(pe-Vector2(0,165),Vector2(0,165))
+	var x := roundi(pe.x-118.5)
+	var y := roundi(r.position.y)-118 if i<3 else roundi(pe.y)+24
 	var card := _botao("",x,y,237,92,clicou)
 	card.add_theme_stylebox_override("disabled",_estilo(Color("674a36") if ativo else Color("223848f7"),Color("ffb268") if ativo else Color("7893a4")))
 	if f.hp <= 0:
 		_rotulo("Vaga livre",x+14,y+20,206,45,19,SUAVE)
 		return
-	var r := _palco.adicionar(i,f.id,pos,ativo,alvo)
 	var tipo: String = motor.calculo.dados.formas[f.id].tipo
 	var posto := "Vanguarda" if pos==0 else "Retaguarda"
 	if alvo:
@@ -307,7 +311,7 @@ func _mostrar() -> void:
 	for k in range(1 if selvagem else 0,3):
 		_botao(["Dois jogadores (P1 vs P2)", "Contra IA", "Automático"][k],[19,289,415][k],713,[260,116,141][k],34,_controle.bind(k),TEXTO,k == _modo)
 	_botao("%dx" % _ritmo,566,713,43,34,_velocidade)
-	_rotulo("✦ Shiny   /   Esc para fugir" if selvagem else "F5  •  Voltar ao carro",626,713,450,34,16,SUAVE)
+	_rotulo(("✦ Variante rara   •   " if brilhos.any(func(i: int) -> bool: return _estado.pets.has(i)) else "") + ("Esc para fugir" if selvagem else "F5  •  Voltar ao carro"),626,713,450,34,16,SUAVE)
 	var fila := PackedStringArray()
 	for i: int in _estado.fila:
 		fila.append(_nome(i))

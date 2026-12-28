@@ -25,7 +25,7 @@ func iniciar(grupo: int) -> Duelo:
 	tela = Duelo.new()
 	tela.usar_fichas(_j.equipe.map(func(id):
 		var p: Dictionary = _j.pets[id]
-		return {"id":p.especie,"iv":p.iv,"ev":p.ev}))
+		return {"id":p.especie,"iv":p.iv,"ev":p.ev,"shiny":p.get("shiny",false)}))
 	if _batalha >= 0:
 		tela.grupo(_recrutamento.encontros()[_batalha].membros)
 	tela.finalizado.connect(_fim_batalha)

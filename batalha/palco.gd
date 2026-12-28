@@ -21,7 +21,7 @@ const REGIOES_EVO := {
 	"montarco":[Rect2i(1180,71,188,219),Rect2i(1176,383,189,220)],
 	"fuliastro":[Rect2i(1410,49,177,241),Rect2i(1385,365,214,233)]
 }
-const PES := [Vector2(271,480),Vector2(516,519),Vector2(829,314),Vector2(1038,345)]
+const PES := [Vector2(516,507),Vector2(258,480),Vector2(818,314),Vector2(1074,345)]
 static var poses := {}
 var atores := {}
 var luz := Color.WHITE
@@ -73,18 +73,21 @@ func _draw() -> void:
 	draw_rect(Rect2(1089,536,4,220),Color("152432"))
 	for i: int in atores:
 		var a: Dictionary = atores[i]
-		draw_set_transform(a.pe,0,Vector2(1,0.19))
+		draw_set_transform(a.sombra,0,Vector2(1,0.19 if a.flutua else 0.24))
 		for k in 5:
 			draw_circle(Vector2.ZERO,a.raio*(1.0-0.11*k),Color(0.045,0.06,0.11,0.12))
 		if a.alvo or a.ativo:
 			draw_arc(Vector2.ZERO,a.raio+3,0,TAU,60,Color("ffcc65"),4)
 		draw_set_transform(Vector2.ZERO)
 
+static func ancora(i:int, posto:int) -> Vector2:
+	return PES[posto+(0 if i<3 else 2)]
+
 func adicionar(i: int,id: String,posto: int,ativo: bool,alvo: bool) -> Rect2:
 	var evoluiu := REGIOES_EVO.has(id)
 	var costas := i<3
 	var tex: Texture2D = poses[id][1 if costas else 0]
-	var pe: Vector2 = PES[posto+(0 if costas else 2)]
+	var pe := ancora(i,posto)
 	var caixa := Vector2(218,198) if costas else Vector2(165,151)
 	if evoluiu:
 		caixa = Vector2(236,228) if costas else Vector2(190,174)
@@ -98,7 +101,14 @@ func adicionar(i: int,id: String,posto: int,ativo: bool,alvo: bool) -> Rect2:
 	sprite.position = pe
 	sprite.self_modulate = luz.lerp(Color.WHITE,0.65)
 	add_child(sprite)
-	atores[i] = {"pe":pe,"sprite":sprite,"escala":escala,"raio":tamanho.x*0.40,"ativo":ativo,"alvo":alvo,"flutua":id in ["farolento","fuliastro"]}
+	var flutua := id in ["farolento","fuliastro"]
+	var sombra := pe
+	if not flutua:
+		# Profundidade de contato em cada pose, em frações da altura visível.
+		var apoio: Vector2 = {"marecula":Vector2(0.065,0.075),"ferruxo":Vector2(0.07,0.085),
+			"montarco":Vector2(0.08,0.08),"soprino":Vector2(0.055,0.06)}.get(id,Vector2(0.05,0.05))
+		sombra.y -= tamanho.y*(apoio.y if costas else apoio.x)
+	atores[i] = {"pe":pe,"sombra":sombra,"sprite":sprite,"escala":escala,"raio":tamanho.x*(0.40 if flutua else 0.46),"ativo":ativo,"alvo":alvo,"flutua":flutua}
 	return Rect2(pe-Vector2(tamanho.x/2,tamanho.y),tamanho)
 
 func _process(delta: float) -> void:

@@ -55,6 +55,7 @@ func _teste() -> void:
 	print("arena ", d.size, " viewport ", root.size)
 	_verificar(d.size.x > 0 and d._tela.scale.x > 0, "dimensão")
 	_verificar(d._palco.atores.size()==4,"Quatro criaturas em campo")
+	_verificar(d.Palco.PES[0].x>d.Palco.PES[1].x and d.Palco.PES[2].x<d.Palco.PES[3].x,"Vanguardas ao centro")
 	var palco := d.Palco.new()
 	d.add_child(palco)
 	for id: String in d.motor.calculo.dados.formas:
@@ -63,7 +64,9 @@ func _teste() -> void:
 			var sprite: Sprite2D = palco.atores[i].sprite
 			var lado := 1 if i==0 else 0
 			_verificar(sprite.texture==d.Palco.poses[id][lado] and rect.has_area(),"Pose "+id)
-			_verificar(rect.end.y==palco.atores[i].pe.y,"Sombra "+id)
+			var a: Dictionary = palco.atores[i]
+			_verificar(is_equal_approx(rect.end.y,a.pe.y),"Base "+id)
+			_verificar(a.sombra==a.pe if id in ["farolento","fuliastro"] else a.sombra.y<a.pe.y,"Contato "+id)
 	d.remove_child(palco)
 	palco.free()
 	var esperados := [Rect2(556,551,254,67),Rect2(823,551,250,67),Rect2(556,630,254,67),Rect2(823,630,250,67),Rect2(1107,551,218,35),Rect2(1107,597,218,35),Rect2(1107,643,218,35),Rect2(949,9,111,34)]
