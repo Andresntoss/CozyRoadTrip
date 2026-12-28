@@ -1,6 +1,6 @@
 # Cozy Roadtrip • Decisões
 
-**Revisão 10 · 28/12/2026 · 0.0.14** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
+**Revisão 11 · 28/12/2026 · 0.0.15** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
 
 André define a direção do projeto. Esta revisão registra o escopo do protótipo. A chance de captura de **20% por criatura está aprovada**. Os intervalos de **6 minutos por agrado** e **10 minutos por encontro comum** são provisórios e servem apenas para testes. Só devem ser tratados como definitivos após aprovação explícita de André.
 
@@ -26,7 +26,7 @@ O formato principal é Desktop Companion. Reavaliar um jogo tradicional somente 
 | Arte substituível sem refazer o código | As imagens atuais (geradas no Gemini) são provisórias |
 | Passageiros visuais adiados | Validar a coleção antes de desenhar passageiros |
 
-## Estado da versão 0.0.14
+## Estado da versão 0.0.15
 
 A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem e restaura a pausa anterior ao sair. O jogador pode deixar encontros reservados sem prazo. Não há progresso com o aplicativo fechado.
 
@@ -64,7 +64,7 @@ Cada grupo tem três formas básicas distintas. Os IVs e o brilho são sorteados
 ### Navegação e progresso
 
 - **Criaturas** reúne Ficha, Organizar, Equipe, Treino, Bestiário e Tipos. A ficha permite comparar indivíduos. O bestiário mantém descobertas após libertação e mostra as passivas e os quatro golpes. Tipos exibe as 49 relações do combate.
-- **Viagem** reúne expedições e afinidade. A rota atual é Floresta dos Fungos. **Diário** reúne notas, marcos, capturas relevantes, recordes, evoluções e conquistas. Ambos abrem diretamente na estrada.
+- **Viagem** reúne expedições e afinidade. Floresta dos Fungos e Vale dos Gigantes alternam a cada 50 km. O campo `origem` registra a rota do encontro. Grupos antigos sem esse campo pertencem à floresta. A prévia do Debug só muda o cenário. **Diário** reúne notas, marcos, capturas relevantes, recordes, evoluções e conquistas. Ambos abrem diretamente na estrada.
 - A coleção aceita duplicatas sem limite artificial. Há busca, filtros, ordenação, favoritos, apelidos e libertação individual ou em lote com confirmação. Favoritos, integrantes da equipe ativa ou de formações salvas e criaturas em expedição ficam protegidos. **Shiny por si só não bloqueia libertação nem consumo.**
 - A equipe ativa e até três formações salvas usam IDs individuais. Vitórias, derrotas e nocautes diretos são registrados com a equipe personalizada, inclusive em F5. Sortear equipes desativa esse registro.
 
@@ -104,7 +104,7 @@ A fadiga existe para impedir duelos infinitos. A meta de duração é de até 16
 
 ### Tipos e efetividade
 
-Matriz da versão 0.0.14. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
+Matriz da versão 0.0.15. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
 
 | Tipo | Abrangência | Forte contra | Fraco contra |
 |---|---|---|---|

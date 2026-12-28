@@ -1,5 +1,6 @@
 extends Control
 ## Os botões e o teclado usam o mesmo despachante em Main.
+signal bioma_escolhido(indice:int)
 signal executar(tecla: Key)
 signal trafego_escolhido(indice: int)
 signal clima_escolhido(indice: int)
@@ -45,6 +46,16 @@ func _ready() -> void:
 		b.pressed.connect(trafego_escolhido.emit.bind(i))
 		trafego.append(b)
 	_titulo("TRÁFEGO",2).position.x = 754
+	var bioma := OptionButton.new()
+	bioma.add_theme_font_size_override("font_size",11)
+	bioma.focus_mode = Control.FOCUS_NONE
+	bioma.add_item("Bioma • Natural")
+	for nome in preload("res://scripts/biomas.gd").NOMES:
+		bioma.add_item(nome)
+	bioma.item_selected.connect(bioma_escolhido.emit)
+	_conteudo.add_child(bioma)
+	bioma.position = Vector2(754,115)
+	bioma.size = Vector2(154,28)
 	resized.connect(_ajustar)
 	_ajustar()
 

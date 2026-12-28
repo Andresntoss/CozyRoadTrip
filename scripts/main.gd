@@ -41,6 +41,7 @@ func _ready() -> void:
 	add_child(_mundo)
 	var migrar := not salvamento.dados.has("equipe") or salvamento.dados.has("especiais")
 	_j = Jornada.new(salvamento)
+	_mundo.biomas.iniciar(_j.d.km)
 	_recrutamento.carregar(_j)
 	_espera = minf(_espera,INTERVALO_ENCONTRO)
 	if migrar:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_interface.encontros.batalhar.connect(_iniciar_duelo)
 	_interface.redimensionar.connect(_aplicar_janela)
 	_interface.acelerar.connect(_acelerar)
+	_interface.debug.bioma_escolhido.connect(func(i:int): _mundo.biomas.previa = i)
 	_interface.debug.executar.connect(_executar)
 	_interface.debug.trafego_escolhido.connect(_prever_trafego)
 	_interface.debug.clima_escolhido.connect(_prever_clima)
@@ -90,6 +92,7 @@ func _process(delta: float) -> void:
 		salvamento.dados.coleta = _coleta
 		salvamento.dados.espera_encontro = _espera
 		_j.avancar(delta * _kmh() / 3600.0,_inventario,_recrutamento)
+		_mundo.biomas.km = _j.d.km
 		if anterior != floori(_j.d.km):
 			_interface.atualizar_quilometro()
 		_coleta += delta

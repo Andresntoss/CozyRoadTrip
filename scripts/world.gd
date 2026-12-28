@@ -4,13 +4,14 @@ extends Node2D
 const ALTURA_CENA := 135
 # [arquivo, velocidade em px internos por segundo], do fundo para a frente
 const Trafego = preload("res://scripts/trafego.gd")
-const CAMADAS_FUNDO: Array = [["nuvens", 1.0], ["montanhas", 2.0], ["ruinas", 6.0], ["arvores", 18.0], ["estrada", Trafego.PISTA]]
+const CAMADAS_FUNDO: Array = [["nuvens", 1.0], ["montanhas", 2.0], ["estrada", Trafego.PISTA]]
 const CAMADA_FRENTE: Array = ["grama", 148.0]
 const RODAS: Array[Vector2] = [Vector2(57, 58.5), Vector2(184, 58.5)]
 const POS_MOTORISTA := Vector2(113, 11)
 const MARGEM_CARRO := 10
 const CEU: Array[Color] = [Color("aec3c1"), Color("e8d3b4"), Color("fcecc8")]
 
+var biomas := preload("res://scripts/biomas.gd").new()
 var trafego := Trafego.new()
 var clima := preload("res://scripts/clima.gd").new()
 var ar := preload("res://scripts/atmosfera.gd").new(clima)
@@ -26,12 +27,15 @@ var _texturas: Dictionary = {}
 func _ready() -> void:
 	if clima.dados.is_empty():
 		clima.carregar({})
-	for nome: String in ["nuvens", "montanhas", "ruinas", "arvores", "estrada", "grama", "carro", "roda", "motorista"]:
+	biomas.carregar()
+	for nome: String in ["carro", "roda", "motorista"]:
 		_texturas[nome] = load("res://arte/%s.png" % nome)
 
 
 func _process(delta: float) -> void:
+	biomas.avancar(delta)
 	if pausado:
+		queue_redraw()
 		return
 	clima.avancar(delta)
 	trafego.avancar(delta,largura,multiplicador)
@@ -46,7 +50,7 @@ func _draw() -> void:
 		_desenhar_camada(camada[0], camada[1])
 		if camada[0] == "montanhas":
 			ar.bruma(self,largura,112,0.68)
-		if camada[0] == "arvores":
+			biomas.objetos(self,_distancia,largura,ar.luz())
 			ar.bruma(self,largura,119,0.46)
 			ar.gotas(self,largura,false,multiplicador,_distancia)
 	trafego.desenhar(self,false,ar.luz(true),clima.noite)
@@ -61,8 +65,8 @@ func _draw() -> void:
 func _desenhar_ceu() -> void:
 	var topo := float(ALTURA_CENA - altura_visivel)
 	var meio := topo + altura_visivel * 0.6
-	_faixa(topo, meio, ar.ceu(CEU[0],0), ar.ceu(CEU[1],1))
-	_faixa(meio, ALTURA_CENA, ar.ceu(CEU[1],1), ar.ceu(CEU[2],2))
+	_faixa(topo, meio, ar.ceu(CEU[0].lerp(Color("8ca7ba"),biomas.cobre),0), ar.ceu(CEU[1].lerp(Color("f2bf91"),biomas.cobre),1))
+	_faixa(meio, ALTURA_CENA, ar.ceu(CEU[1].lerp(Color("f2bf91"),biomas.cobre),1), ar.ceu(CEU[2],2))
 
 
 func _faixa(y0: float, y1: float, a: Color, b: Color) -> void:
@@ -73,15 +77,10 @@ func _faixa(y0: float, y1: float, a: Color, b: Color) -> void:
 
 ## Camadas ancoradas pela base e repetidas na largura da própria imagem.
 func _desenhar_camada(nome: String, velocidade: float) -> void:
-	var tex: Texture2D = _texturas[nome]
-	var passo := tex.get_width()
-	var x := -(int(_distancia * velocidade) % passo)
 	var tom := ar.luz()
 	if nome == "nuvens":
 		tom.a = 1.0-clima.noite*0.64
-	while x < largura:
-		draw_texture(tex, Vector2(x, ALTURA_CENA - tex.get_height()),tom)
-		x += passo
+	biomas.faixa(self,nome,velocidade,_distancia,largura,tom)
 
 
 func _desenhar_carro() -> void:

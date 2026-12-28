@@ -53,7 +53,7 @@ func _grupo(especial: bool, primeiro := "") -> Dictionary:
 			iv[a] = j.rng.randi_range(0,j.calc.cfg.iv_max)
 		membros.append({"id":id,"iv":iv,"shiny":j.rng.randi_range(1,32 if especial else 512)==1,"tentou":false})
 		j.visto(id)
-	return {"especial":especial,"membros":membros,"venceu":false}
+	return {"origem":j.rota(),"especial":especial,"membros":membros,"venceu":false}
 
 func encontrar(especial := false) -> bool:
 	if encontros().size() >= LIMITE:
@@ -81,7 +81,7 @@ func oferecer(i: int, k: int) -> bool:
 	var sucesso := j.rng.randf() < CHANCE
 	if sucesso:
 		var p := {"id_individual":"%d-%d" % [Time.get_unix_time_from_system(),randi()],
-			"especie":membro.id,"shiny":membro.shiny,"iv":membro.iv.duplicate()}
+			"origem":g.get("origem",Jornada.Biomas.NOMES[0]),"especie":membro.id,"shiny":membro.shiny,"iv":membro.iv.duplicate()}
 		colecao().append(p)
 		j.capturar(p,g.especial)
 	if g.membros.all(func(m): return m.tentou):

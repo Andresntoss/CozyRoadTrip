@@ -3,8 +3,12 @@ const Calc = preload("res://batalha/calculo.gd")
 const CAT = preload("res://criaturas/catalogo.tres")
 const INICIAIS := ["musgato","soprino","farolento","musgato","marecula","cinzeiro","ferruxo","marco_lito"]
 const ATR := ["hp","atk","def","sp_atk","sp_def","spd"]
-const ROTA := "Floresta dos Fungos"
-const ESPECIAL := 50
+const Biomas = preload("res://scripts/biomas.gd")
+
+func rota() -> String:
+	return Biomas.NOMES[Biomas.indice(d.km)]
+
+const ESPECIAL := Biomas.TRECHO
 const EXPEDICAO := 10
 var calc := Calc.new(0)
 var save: RefCounted
@@ -23,7 +27,7 @@ func _init(s: RefCounted) -> void:
 			iniciais.append({"id_individual":"base%d" % i,"especie":INICIAIS[i],"origem":"Inicial"})
 		d.colecao = iniciais + d.colecao
 		d.equipe = ["base1","base0","base4"]
-		logar("Viagem","Início da jornada • " + ROTA)
+		logar("Viagem","Início da jornada • " + rota())
 		logar("Equipe","Primeira equipe • Soprino, Musgato e Marécula")
 	equipe = d.equipe
 	for p: Dictionary in d.colecao:
@@ -57,7 +61,7 @@ func atributos(p: Dictionary) -> Dictionary:
 	return calc.ficha(p.especie,p.iv,p.ev).atributos
 
 func capturar(p: Dictionary, especial: bool) -> void:
-	p.origem = ROTA
+	p.origem = p.get("origem",rota())
 	p.data = Time.get_date_string_from_system()
 	p.km = int(d.km)
 	preparar(p)
@@ -146,6 +150,8 @@ func avancar(km: float, inv: RefCounted, recruta: RefCounted) -> void:
 		var amigo: Dictionary = pets[equipe[0]]
 		logar("Viagem",nome(amigo) + " trouxe um presente.")
 		inv.adicionar(inv.AGRADO,2 if amigo.afeto >= 50 else 1)
+	if Biomas.indice(antes)!=Biomas.indice(fim):
+		logar("Viagem","Chegada • "+rota())
 	if fim % ESPECIAL == 0 and recruta.encontrar(true):
 		logar("Viagem","Encontro especial • " + ", ".join(d.encontros.back().membros.map(recruta.nome)))
 	if fim in [1,10,50] or fim % 100 == 0:

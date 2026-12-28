@@ -345,7 +345,7 @@ func consumir(id: String,outro: String,a: String) -> void:
 		limpar()
 
 func viagem(p: Dictionary) -> void:
-	rot("%s    •    %.1f km    |    %s    •    Afinidade %d/100" % [Jornada.ROTA,j.d.km,j.nome(p),p.afeto],27)
+	rot("%s    •    %.1f km    |    %s    •    Afinidade %d/100" % [j.rota(),j.d.km,j.nome(p),p.afeto],27)
 	rot("A equipe ganha afinidade a cada 5 km. A vanguarda traz agrados a cada 25 km e dobra o presente com 50 de afinidade.",51)
 	rot("A cada 50 km pode surgir um encontro especial se houver vaga. Chance shiny ampliada de 1/512 para 1/32.",76)
 	if p.volta > 0:

@@ -1,8 +1,8 @@
 # Cozy Roadtrip • Contrato de integração
 
-**Revisão 10 · 28/12/2026 · 0.0.14** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
+**Revisão 11 · 28/12/2026 · 0.0.15** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
 
-Este documento descreve a organização modular da 0.0.14 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
+Este documento descreve a organização modular da 0.0.15 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
 
 Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da aprovação de André. Manter a lógica de combate independente da interface. Usar sinais para eventos e chamadas diretas para consultas.
 
@@ -15,6 +15,7 @@ Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da apr
 | [interface_estrada.gd](scripts/interface_estrada.gd) | Monta os controles da estrada, organiza o HUD e coordena os painéis |
 | [painel_encontros.gd](scripts/painel_encontros.gd) | Exibe grupos e tentativas, pede confirmação de dispensa e emite `batalhar(indice)` |
 | [sessao_duelo.gd](scripts/sessao_duelo.gd) | Prepara a equipe, preserva a pausa, registra o resultado e emite `voltar(grupo, venceu)` |
+| [biomas.gd](scripts/biomas.gd) | Distribui peças por camada e célula com semente local, controla a transição de seis segundos e a prévia temporária |
 | [world.gd](scripts/world.gd) e [velocimetro.gd](scripts/velocimetro.gd) | Desenham estrada, carro, velocidade, distância e progresso até o próximo marco especial |
 | [clima.gd](scripts/clima.gd) e [atmosfera.gd](scripts/atmosfera.gd) | O relógio e a semente ficam no campo opcional `clima` do salvamento v3. O mundo desenha os efeitos por camada. A prévia é temporária e usa o mesmo relógio de fundo |
 | [trafego.gd](scripts/trafego.gd) | Controla o tráfego e desenha os veículos atrás do jogador e o ciclista à frente. O sinal `trafego_escolhido` do Debug dispara uma passagem. |
@@ -47,7 +48,7 @@ Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Comp
 1. `Main` compartilha a mesma instância de salvamento com o inventário, o recrutamento e a jornada. A jornada prepara os indivíduos antes de `Recrutamento.carregar(jornada)` migrar os grupos.
 2. Somente em movimento, `Main` conta segundos para agrados e encontros comuns. `Jornada.avancar(km, inv, recruta)` recebe o incremento de distância calculado por `delta × km/h ÷ 3600`. Os intervalos atuais são 360 s por agrado e 600 s por grupo comum. O encontro especial usa múltiplos de 50 km. A barra mostra a distância no ciclo atual.
 3. `encontrar(especial)` recusa a criação quando três grupos ocupam a reserva. As vagas incluem grupos vencidos com tentativas pendentes. Encontros não expiram. Se os dois gatilhos coincidirem no mesmo quadro, a distância é processada primeiro.
-4. O grupo tem `especial`, `venceu` e três entradas em `membros`. Cada entrada tem `id` da forma, `iv`, `shiny` e `tentou`. O sorteio usa formas básicas distintas do catálogo, independentemente do bioma. A rota atual é Floresta dos Fungos. Os identificadores propostos `floresta_fungos` e `vale_cobre` ficam reservados para a futura integração de biomas.
+4. O grupo tem `especial`, `venceu` e três entradas em `membros`. Cada entrada tem `id` da forma, `iv`, `shiny` e `tentou`. O sorteio usa formas básicas distintas do catálogo, independentemente do bioma. Floresta dos Fungos e Vale dos Gigantes alternam a cada 50 km. O campo `origem` registra a rota do encontro. Grupos antigos sem esse campo pertencem à floresta. A prévia do Debug só muda o cenário.
 5. `Sessao` guarda a pausa anterior e oculta a estrada. `usar_fichas` recebe três cópias de combate com `id`, `iv` e `ev`. No selvagem, `grupo` fornece a equipe B. A IA recebe apenas a visão revelada do lado que controla. O estado temporário de HP, estágios, status, fila e fadiga permanece no motor.
 6. Ao finalizar, `Sessao._fim_batalha` resolve o grupo e registra o resultado da equipe personalizada. Vitória de A abre o recrutamento. Derrota ou empate remove o grupo. Fuga confirmada remove o grupo sem resultado de combate. Fechar o aplicativo durante uma partida inconclusa mantém o grupo para reiniciar o duelo. Sair restaura a pausa anterior.
 7. `pode_oferecer(i, k)` exige vitória, índices válidos, tentativa livre e saldo. `oferecer(i, k)` marca a tentativa, resolve a chance de 20% e consome um agrado. Em caso de sucesso, a jornada recebe um novo ID individual com os IVs e o brilho originais. A última tentativa ou a dispensa confirmada libera a vaga.
@@ -86,4 +87,4 @@ godot --headless --script batalha/testes_ia.gd
 - Testar reserva cheia, pausa, marco especial, fuga, captura sem saldo e repetição da mesma tentativa.
 - Verificar em disco a migração e a reabertura com grupo vencido e tentativas parciais.
 - Comparar a sequência de eventos em 1×, 2× e 4× com a mesma semente, perfil e ações. O teto de passos dos testes detecta impasses e não define o vencedor.
-- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.14 foram executados com Godot 4.8.
+- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.15 foram executados com Godot 4.8.

@@ -113,6 +113,17 @@ func _testar() -> void:
 	_tecla(KEY_SPACE)
 	jogo._process(1.2)
 	_verificar(hud.total.text.begins_with("50.01") and hud.barra.value < 0.02 and r.encontros().size()==1,"Virada de 50 km")
+	var b := jogo._mundo.biomas
+	b.avancar(6)
+	_verificar(b.cobre==1 and jogo._j.rota()=="Vale dos Gigantes" and r.encontros()[0].origem==jogo._j.rota(),"Bioma e origem aos 50 km")
+	jogo._interface.debug.bioma_escolhido.emit(1)
+	b.avancar(1)
+	_verificar(b.cobre==0 and jogo._j.rota()=="Vale dos Gigantes","Prévia sem alterar viagem")
+	jogo._interface.debug.bioma_escolhido.emit(0)
+	b.avancar(6)
+	_verificar(b.cobre==1,"Retorno ao natural")
+	b.iniciar(100)
+	_verificar(b.cobre==0,"Floresta aos 100 km")
 	for largura in [640,960,1280]:
 		jogo._mundo.largura = largura
 		jogo._interface._posicionar_hud()
