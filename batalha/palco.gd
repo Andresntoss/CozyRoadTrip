@@ -22,6 +22,8 @@ const REGIOES_EVO := {
 	"fuliastro":[Rect2i(1410,49,177,241),Rect2i(1385,365,214,233)]
 }
 const PES := [Vector2(516,507),Vector2(258,480),Vector2(818,314),Vector2(1074,345)]
+const SHINY = preload("res://arte/batalha/Battle_pose_Shiny.webp")
+static var raras := {}
 static var poses := {}
 var atores := {}
 var luz := Color.WHITE
@@ -30,15 +32,15 @@ var tempo := 0.0
 static func preparar() -> void:
 	if not poses.is_empty():
 		return
-	_recortar(FOLHA,REGIOES,true)
-	_recortar(EVOLUCOES,REGIOES_EVO,false)
+	_recortar(FOLHA,REGIOES,true,poses)
+	_recortar(EVOLUCOES,REGIOES_EVO,false,poses)
 
-static func _recortar(textura: Texture2D, regioes: Dictionary, separar: bool) -> void:
+static func _recortar(textura: Texture2D, regioes: Dictionary, separar: bool, destino: Dictionary) -> void:
 	var folha := textura.get_image()
 	if folha.is_compressed():
 		folha.decompress()
 	for id: String in regioes:
-		poses[id] = []
+		destino[id] = []
 		for r: Rect2i in regioes[id]:
 			var imagem := folha.get_region(r)
 			# Os blocos semitransparentes do fundo não pertencem aos personagens.
@@ -58,7 +60,7 @@ static func _recortar(textura: Texture2D, regioes: Dictionary, separar: bool) ->
 						imagem.set_pixel(x,y,Color.TRANSPARENT)
 			imagem.fix_alpha_edges()
 			imagem.generate_mipmaps()
-			poses[id].append(ImageTexture.create_from_image(imagem))
+			destino[id].append(ImageTexture.create_from_image(imagem))
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -83,10 +85,14 @@ func _draw() -> void:
 static func ancora(i:int, posto:int) -> Vector2:
 	return PES[posto+(0 if i<3 else 2)]
 
-func adicionar(i: int,id: String,posto: int,ativo: bool,alvo: bool) -> Rect2:
+func adicionar(i: int,id: String,posto: int,ativo: bool,alvo: bool,shiny := false) -> Rect2:
 	var evoluiu := REGIOES_EVO.has(id)
 	var costas := i<3
-	var tex: Texture2D = poses[id][1 if costas else 0]
+	# A folha rara usa o mesmo enquadramento das formas básicas.
+	if shiny and not evoluiu and raras.is_empty():
+		_recortar(SHINY,REGIOES,true,raras)
+	var conjunto: Dictionary = raras if shiny and raras.has(id) else poses
+	var tex: Texture2D = conjunto[id][1 if costas else 0]
 	var pe := ancora(i,posto)
 	var caixa := Vector2(218,198) if costas else Vector2(165,151)
 	if evoluiu:

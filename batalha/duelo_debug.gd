@@ -184,7 +184,7 @@ func _carta(i: int, pos: int) -> void:
 	var ativo := i == _vez
 	var clicou := _agir.bind([_selecionado,i]) if alvo else Callable()
 	var pe := Palco.ancora(i,pos)
-	var r := _palco.adicionar(i,f.id,pos,ativo,alvo) if f.hp>0 else Rect2(pe-Vector2(0,165),Vector2(0,165))
+	var r := _palco.adicionar(i,f.id,pos,ativo,alvo,i in brilhos) if f.hp>0 else Rect2(pe-Vector2(0,165),Vector2(0,165))
 	var x := roundi(pe.x-118.5)
 	var y := roundi(r.position.y)-118 if i<3 else roundi(pe.y)+24
 	var card := _botao("",x,y,237,92,clicou)

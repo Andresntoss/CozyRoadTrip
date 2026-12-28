@@ -67,6 +67,12 @@ func _teste() -> void:
 			var a: Dictionary = palco.atores[i]
 			_verificar(is_equal_approx(rect.end.y,a.pe.y),"Base "+id)
 			_verificar(a.sombra==a.pe if id in ["farolento","fuliastro"] else a.sombra.y<a.pe.y,"Contato "+id)
+			var rara := palco.adicionar(i,id,0,false,false,true)
+			var variante: Sprite2D = palco.atores[i].sprite
+			var basica := d.Palco.REGIOES.has(id)
+			var esperada: Texture2D = d.Palco.raras[id][lado] if basica else sprite.texture
+			_verificar(variante.texture==esperada and (variante.texture!=sprite.texture)==basica,"Variante "+id)
+			_verificar(rara==rect and palco.atores[i].sombra==a.sombra,"Geometria Shiny "+id)
 	d.remove_child(palco)
 	palco.free()
 	var esperados := [Rect2(556,551,254,67),Rect2(823,551,250,67),Rect2(556,630,254,67),Rect2(823,630,250,67),Rect2(1107,551,218,35),Rect2(1107,597,218,35),Rect2(1107,643,218,35),Rect2(949,9,111,34)]
