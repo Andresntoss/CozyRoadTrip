@@ -17,11 +17,11 @@ func _testar() -> void:
 	root.add_child(cena)
 	for ligacao: Dictionary in cena.tree_exiting.get_connections():
 		cena.tree_exiting.disconnect(ligacao.callable)
-	cena._abrir("criaturas")
-	cena._painel.size = Vector2(960,160)
+	cena._interface._abrir("criaturas")
+	cena._interface._painel.size = Vector2(960,160)
 	await process_frame
 	await process_frame
-	var c := cena._colecao
+	var c := cena._interface._colecao
 	_checar(c.is_visible_in_tree() and not cena._mundo.pausado, "Viagem")
 	var j := cena._j
 	_checar(c.resumo(j.pets[c.atual]).contains("HP 75"), "Ficha")
@@ -91,10 +91,10 @@ func _testar() -> void:
 	for ordem in ["Nome","Potencial","Espécie","HP"]:
 		c.ordem = ordem
 		c.atualizar()
-	cena._abrir("diario")
+	cena._interface._abrir("diario")
 	_checar(not c.busca.visible and c.secao == "diario","Diário independente")
 	c.nota("Primeira estrada")
-	cena._abrir("viagem")
+	cena._interface._abrir("viagem")
 	_checar(c.busca.visible and c.secao == "viagem","Viagem independente")
 	c.selecionar("base6")
 	c.enviar()
@@ -106,10 +106,10 @@ func _testar() -> void:
 	_checar(j.consumir("base3","base0","evoluir") == "", "Evolução")
 	j.pets.base5.treino = true
 	_checar(j.consumir("base3","base5","hp") == "" and j.pets.base3.ev.hp == 2,"Treino")
-	cena._abrir("inventario")
-	_checar(not c.visible and cena._texto.visible, "Inventário")
-	cena._abrir("criaturas")
-	cena._alternar_duelo()
+	cena._interface._abrir("inventario")
+	_checar(not c.visible and cena._interface.encontros._texto.visible, "Inventário")
+	cena._interface._abrir("criaturas")
+	cena._iniciar_duelo()
 	var motor := cena._duelo.motor
 	_checar(motor.visao(0).pets[0].atributos == j.atributos(j.pets.base3),"F5 com EVs")
 	cena._duelo._controle(2)
@@ -118,7 +118,7 @@ func _testar() -> void:
 			break
 		cena._duelo._process(1.3)
 	_checar(j.pets.base3.v+j.pets.base3.d == 1,"Estatísticas")
-	cena._alternar_duelo()
+	cena._duelo.pedir_saida()
 	_checar(j.equipe == ["base3","base1","base7"],"Retorno")
 	c.soltar(["base4","base6"])
 	_checar(j.pets.has("base4") and c.acao.is_valid(),"Confirmação")

@@ -78,3 +78,7 @@ func _desenhar_carro() -> void:
 	for centro: Vector2 in RODAS:
 		var destino := Rect2(base + centro - Vector2(lado, lado) / 2.0, Vector2(lado, lado))
 		draw_texture_rect_region(roda, destino.abs(), Rect2(quadro * lado, 0, lado, lado))
+
+
+static func kmh(ritmo: float) -> int:
+	return roundi(ritmo * 30.0)

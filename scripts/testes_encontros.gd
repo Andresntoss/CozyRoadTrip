@@ -29,8 +29,8 @@ func _testar() -> void:
 	jogo._coleta = 0
 	var inicial := jogo._j.pets.size()
 	_tecla(KEY_F7)
-	_verificar(r.encontros().size() == 1 and jogo._botao_encontro.visible, "F7")
-	jogo._botao_encontro.pressed.emit()
+	_verificar(r.encontros().size() == 1 and jogo._interface._botao_encontro.visible, "F7")
+	jogo._interface._botao_encontro.pressed.emit()
 	_verificar(not r.pode_oferecer(0,0),"Sem vitória")
 	var grupo: Dictionary = r.encontros()[0]
 	var especies := {}
@@ -38,7 +38,7 @@ func _testar() -> void:
 		especies[m.id] = true
 	_verificar(especies.size()==3,"Três espécies")
 	grupo.membros[0].shiny = true
-	jogo._ofertas.get_child(0).pressed.emit()
+	jogo._interface.encontros._ofertas.get_child(0).pressed.emit()
 	_verificar(jogo._duelo.selvagem and jogo._duelo._nome(3).begins_with("✦"),"Batalha shiny")
 	_tecla(KEY_ESCAPE)
 	_verificar(jogo._duelo.confirmar_fuga,"Confirmar fuga")
@@ -53,7 +53,7 @@ func _testar() -> void:
 	jogo._process(1.0)
 	_verificar(r.encontros().size()==1,"Encontro aos 10 minutos")
 	# Confronto completo contra IA.
-	jogo._escolher_grupo(0)
+	jogo._interface.encontros._escolher_grupo(0)
 	jogo._duelo._controle(2)
 	for passo in 300:
 		if jogo._duelo.motor.resultado != "":
@@ -66,9 +66,9 @@ func _testar() -> void:
 	if not venceu:
 		r.encontrar()
 		r.concluir(0,true)
-		jogo._escolher_grupo(0)
+		jogo._interface.encontros._escolher_grupo(0)
 	jogo._inventario.consumir(Main.Inventario.AGRADO,jogo._inventario.quantidade(Main.Inventario.AGRADO))
-	_verificar(jogo._ofertas.get_child(0).disabled,"Guardar sem agrado")
+	_verificar(jogo._interface.encontros._ofertas.get_child(0).disabled,"Guardar sem agrado")
 	for i in 3:
 		_tecla(KEY_F6)
 	var m: Dictionary = r.encontros()[0].membros[0]
@@ -79,25 +79,25 @@ func _testar() -> void:
 		if jogo._j.rng.randf() < r.CHANCE:
 			jogo._j.rng.seed = s
 			break
-	jogo._ofertas.get_child(0).pressed.emit()
+	jogo._interface.encontros._ofertas.get_child(0).pressed.emit()
 	_verificar(r.colecao().size()==inicial+1 and r.colecao().back().iv==original.iv and r.colecao().back().shiny,"Captura e IV")
-	jogo._oferecer(0)
+	jogo._interface.encontros._oferecer(0)
 	_verificar(jogo._inventario.quantidade(Main.Inventario.AGRADO)==2,"Sem repetir")
-	jogo._selecionar_grupo(-1)
-	jogo._escolher_grupo(0)
-	jogo._oferecer(1)
-	jogo._oferecer(2)
+	jogo._interface.encontros._selecionar_grupo(-1)
+	jogo._interface.encontros._escolher_grupo(0)
+	jogo._interface.encontros._oferecer(1)
+	jogo._interface.encontros._oferecer(2)
 	_verificar(r.encontros().is_empty(),"Grupo concluído")
 	_tecla(KEY_F7)
 	_tecla(KEY_F7)
 	_tecla(KEY_F7)
 	_tecla(KEY_F7)
-	_verificar(r.encontros().size()==3 and jogo._resultado.contains("cheia"),"Limite")
+	_verificar(r.encontros().size()==3 and jogo._interface.encontros._resultado.contains("cheia"),"Limite")
 	_tecla(KEY_F5)
 	_tecla(KEY_F7)
 	_verificar(r.encontros().size()==3,"F7 bloqueado no duelo")
 	_tecla(KEY_ESCAPE)
-	var hud := jogo._hud
+	var hud := jogo._interface._hud
 	_verificar(hud.velocidade.text.contains("60 km/h"),"Velocidade inicial")
 	hud.velocidade.pressed.emit()
 	_verificar(jogo._kmh() == 90,"Acelerador")
@@ -115,7 +115,7 @@ func _testar() -> void:
 	_verificar(hud.total.text.begins_with("50.01") and hud.barra.value < 0.02 and r.encontros().size()==1,"Virada de 50 km")
 	for largura in [640,960,1280]:
 		jogo._mundo.largura = largura
-		jogo._posicionar_hud()
-		_verificar(not hud.get_global_rect().intersects(jogo._botoes.get_global_rect()),"Sobreposição %d" % largura)
+		jogo._interface._posicionar_hud()
+		_verificar(not hud.get_global_rect().intersects(jogo._interface._botoes.get_global_rect()),"Sobreposição %d" % largura)
 	print("Encontros • %d falhas" % erros)
 	quit(int(erros > 0))

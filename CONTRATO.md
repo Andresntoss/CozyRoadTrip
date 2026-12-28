@@ -1,8 +1,8 @@
 # Cozy Roadtrip • Contrato de integração
 
-**Revisão 03 · 28/12/2026 · 0.0.8** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
+**Revisão 04 · 28/12/2026 · 0.0.8** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
 
-Este documento descreve a integração da [versão 0.0.8](https://github.com/Andresntoss/CozyRoadTrip/tree/128d2d8b4dd890e194809474227758463a2251e8). André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
+Este documento descreve a organização modular da 0.0.8 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
 
 Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da aprovação de André. Manter a lógica de combate independente da interface. Usar sinais para eventos e chamadas diretas para consultas.
 
@@ -10,7 +10,11 @@ Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da apr
 
 | Módulo | Responsabilidade |
 |---|---|
-| [main.gd](scripts/main.gd) | Monta a janela, coordena painéis, atalhos, temporizadores, início e saída dos duelos |
+| [main.gd](scripts/main.gd) | Inicializa a cena única, conecta os módulos e coordena o relógio de viagem e os atalhos |
+| [janela.gd](scripts/janela.gd) | Dimensiona e posiciona a janela da estrada e do duelo e alterna a exibição sempre no topo |
+| [interface_estrada.gd](scripts/interface_estrada.gd) | Monta os controles da estrada, organiza o HUD e coordena os painéis |
+| [painel_encontros.gd](scripts/painel_encontros.gd) | Exibe grupos e tentativas, pede confirmação de dispensa e emite `batalhar(indice)` |
+| [sessao_duelo.gd](scripts/sessao_duelo.gd) | Prepara a equipe, preserva a pausa, registra o resultado e emite `voltar(grupo, venceu)` |
 | [world.gd](scripts/world.gd) e [velocimetro.gd](scripts/velocimetro.gd) | Desenham estrada, carro, velocidade, distância e progresso até o próximo marco especial |
 | [inventario.gd](scripts/inventario.gd) | Centraliza as quantidades, adiciona e consome agrados, grava e emite `mudou` |
 | [recrutamento.gd](scripts/recrutamento.gd) | Gera e migra grupos, limita vagas, valida tentativas e entrega as capturas |
@@ -40,8 +44,8 @@ Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Comp
 2. Somente em movimento, `Main` conta segundos para agrados e encontros comuns. `Jornada.avancar(km, inv, recruta)` recebe o incremento de distância calculado por `delta × km/h ÷ 3600`. Os intervalos atuais são 360 s por agrado e 600 s por grupo comum. O encontro especial usa múltiplos de 50 km. A barra mostra a distância no ciclo atual.
 3. `encontrar(especial)` recusa a criação quando três grupos ocupam a reserva. As vagas incluem grupos vencidos com tentativas pendentes. Encontros não expiram. Se os dois gatilhos coincidirem no mesmo quadro, a distância é processada primeiro.
 4. O grupo tem `especial`, `venceu` e três entradas em `membros`. Cada entrada tem `id` da forma, `iv`, `shiny` e `tentou`. O sorteio usa formas básicas distintas do catálogo, independentemente do bioma. A rota atual é Floresta dos Fungos. Os identificadores propostos `floresta_fungos` e `vale_cobre` ficam reservados para a futura integração de biomas.
-5. `Main` guarda a pausa anterior e oculta a estrada. `usar_fichas` recebe três cópias de combate com `id`, `iv` e `ev`. No selvagem, `grupo` fornece a equipe B. A IA recebe apenas a visão revelada do lado que controla. O estado temporário de HP, estágios, status, fila e fadiga permanece no motor.
-6. Ao finalizar, `_fim_batalha` resolve o grupo e registra o resultado da equipe personalizada. Vitória de A abre o recrutamento. Derrota ou empate remove o grupo. Fuga confirmada remove o grupo sem resultado de combate. Fechar o aplicativo durante uma partida inconclusa mantém o grupo para reiniciar o duelo. Sair restaura a pausa anterior.
+5. `Sessao` guarda a pausa anterior e oculta a estrada. `usar_fichas` recebe três cópias de combate com `id`, `iv` e `ev`. No selvagem, `grupo` fornece a equipe B. A IA recebe apenas a visão revelada do lado que controla. O estado temporário de HP, estágios, status, fila e fadiga permanece no motor.
+6. Ao finalizar, `Sessao._fim_batalha` resolve o grupo e registra o resultado da equipe personalizada. Vitória de A abre o recrutamento. Derrota ou empate remove o grupo. Fuga confirmada remove o grupo sem resultado de combate. Fechar o aplicativo durante uma partida inconclusa mantém o grupo para reiniciar o duelo. Sair restaura a pausa anterior.
 7. `pode_oferecer(i, k)` exige vitória, índices válidos, tentativa livre e saldo. `oferecer(i, k)` marca a tentativa, resolve a chance de 20% e consome um agrado. Em caso de sucesso, a jornada recebe um novo ID individual com os IVs e o brilho originais. A última tentativa ou a dispensa confirmada libera a vaga.
 
 ## Identidade e persistência
