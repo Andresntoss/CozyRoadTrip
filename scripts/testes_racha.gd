@@ -8,7 +8,32 @@ func verificar(ok:bool,caso:String) -> void:
 		erros += 1
 func _initialize() -> void:
 	testar.call_deferred()
+func medir_janelas(fps:int) -> void:
+	var prova := Racha.new()
+	prova.iniciar(0,0)
+	prova.avancar(3)
+	var dt := 1.0/fps
+	var anterior := 1.0
+	for marcha in range(1,5):
+		prova.marcha = marcha
+		prova.velocidade = 30 if marcha==1 else Racha.LIMITES[marcha-2]*0.85
+		var quadros := 0
+		var ultimo := 0.0
+		while prova.velocidade<Racha.LIMITES[marcha-1]:
+			var rpm := prova.giro()
+			verificar(rpm>=ultimo,"Ponteiro crescente")
+			if rpm>=Racha.VERDE and rpm<=Racha.FIM_VERDE:
+				quadros += 1
+			ultimo = rpm
+			prova.velocidade += (14.0-marcha)*dt
+		var duracao := quadros*dt
+		print(fps," FPS • ",marcha,"ª • ",quadros," quadros verdes")
+		verificar(quadros>=3 and duracao<anterior and absf(duracao-0.5*pow(0.6,marcha-1))<=dt,"Janela progressiva")
+		anterior = duracao
+
 func testar() -> void:
+	for fps in [30,60,120]:
+		medir_janelas(fps)
 	var jogo := Main.new()
 	jogo.salvamento = Main.Salvamento.new()
 	jogo.salvamento.pode_gravar = false
@@ -37,6 +62,7 @@ func testar() -> void:
 			print(tipo," alvo ",alvo," distância ",r.metros," x ",r.adversario," tempo ",r.tempo)
 			verificar(r.fase==Racha.Fase.RESULTADO and r.venceu==(alvo==0.8),"Resultado")
 			if alvo==0.8:
+				verificar(r.perfeitas==4,"Quatro trocas alcançáveis")
 				saldo += Racha.PREMIO
 			m._process(0.1)
 			verificar(r.saldo==saldo and jogo._j.d.km==0 and t.recuar==r.venceu,"Prêmio e viagem")

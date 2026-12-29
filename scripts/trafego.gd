@@ -130,7 +130,7 @@ func desenhar(tela: Node2D, frente: bool, luz: Color, noite: float) -> void:
 	var corpo := base+Vector2(0,oscilacao)
 	tela.draw_texture(tex,corpo,luz)
 	for i in 2:
-		tela.draw_set_transform(base+EIXOS[tipo][i],giro)
+		tela.draw_set_transform(corpo+EIXOS[tipo][i],giro)
 		tela.draw_texture(_rodas[tipo*2+i],Vector2(-10,-10),luz)
 		tela.draw_rect(Rect2(6,-1,2,2),Color(0.96,0.95,0.84,0.75)*luz)
 	tela.draw_set_transform(Vector2.ZERO)

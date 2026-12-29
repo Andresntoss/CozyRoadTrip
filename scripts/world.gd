@@ -44,13 +44,13 @@ func _process(delta: float) -> void:
 		racha.avancar(delta)
 		if anterior!=racha.fase and racha.fase==Racha.Fase.RESULTADO:
 			chegada.emit()
-		var ritmo := racha.velocidade/30.0
+		var ritmo := racha.ritmo_visual()
 		_distancia += delta*ritmo
 		if racha.fase==Racha.Fase.RESULTADO:
 			trafego.avancar(delta,largura,ritmo)
 		else:
-			trafego.x = largura*0.5+racha.deslocamento()
-			trafego.percurso += delta*racha.rival/30.0*Trafego.PISTA
+			trafego.x = _centro()+racha.deslocamento()
+			trafego.percurso += delta*ritmo*racha.rival/racha.velocidade*Trafego.PISTA
 			trafego.giro = fposmod(trafego.percurso/13.0,TAU)
 		hud.atualizar(largura,false)
 		queue_redraw()
@@ -77,9 +77,8 @@ func _draw() -> void:
 			ar.bruma(self,largura,119,0.46)
 			ar.gotas(self,largura,false,multiplicador,_distancia)
 	if racha.fase!=Racha.Fase.LIVRE:
-		draw_set_transform(Vector2(0,-15))
+		_velocidade_racha()
 	trafego.desenhar(self,false,ar.luz(true),clima.noite)
-	draw_set_transform(Vector2.ZERO)
 	_desenhar_carro()
 	trafego.desenhar(self,true,ar.luz(true),clima.noite)
 	_desenhar_camada(CAMADA_FRENTE[0], CAMADA_FRENTE[1])
@@ -109,10 +108,35 @@ func _desenhar_camada(nome: String, velocidade: float) -> void:
 	biomas.faixa(self,nome,velocidade,_distancia,largura,tom)
 
 
+func _centro() -> float:
+	if racha.fase==Racha.Fase.LIVRE:
+		return largura*0.5
+	return largura*(0.5-0.075*racha.intensidade())
+
+func _velocidade_racha() -> void:
+	var forca := racha.intensidade()
+	var pista := _distancia*Trafego.PISTA
+	var luz := ar.luz(true)
+	# Balizadores na margem da pista dão escala à aceleração.
+	for i in range(-1,ceili(largura/217.0)+1):
+		var x := roundf(i*217-fposmod(pista*0.94,217))
+		draw_rect(Rect2(x,88,4,11),Color("e1ddc8")*luz)
+		draw_rect(Rect2(x,90,4,4),Color("27343e")*luz)
+		draw_rect(Rect2(x,91,3,2),Color("ffae4c"))
+		draw_rect(Rect2(x-15*forca,91,15*forca,2),Color(1,0.7,0.3,0.38*forca))
+	if forca<=0:
+		return
+	# Reflexos horizontais em diferentes planos, atrás dos carros.
+	for i in ceili(largura/26.0):
+		var plano := float(i%5)/4.0
+		var x := fposmod(i*317.0-pista*(0.71+0.55*plano),largura+120.0)-60
+		var y := 102+i*11%26 if i%3!=0 else 51+i*7%34
+		draw_rect(Rect2(roundf(x),y,roundf((24+46*plano)*forca),1),Color(1,0.94,0.79,forca*0.32)*luz)
+
 func _desenhar_carro() -> void:
 	var carro: Texture2D = _texturas["carro"]
 	var roda: Texture2D = _texturas["roda"]
-	var base := Vector2((largura - carro.get_width()) / 2, ALTURA_CENA - carro.get_height() - MARGEM_CARRO)
+	var base := Vector2(roundf(_centro()-carro.get_width()*0.5), ALTURA_CENA - carro.get_height() - MARGEM_CARRO)
 	# Só a carroceria balança 1 px; as rodas ficam na estrada.
 	var percurso := _distancia*Trafego.PISTA
 	var balanco := Vector2(0,roundf(0.51*sin(percurso*0.036)+0.34*sin(percurso*0.081)))
@@ -144,5 +168,5 @@ func _particulas() -> void:
 		return
 	for i in 7:
 		var fase := fposmod(percurso/75.0+i*0.39,1.0)
-		var p := Vector2(largura*0.5-60-fase*68,121-fase*(3+i))
+		var p := Vector2(_centro()-60-fase*68,121-fase*(3+i))
 		draw_rect(Rect2(p.round(),Vector2(2+i%3,1)),Color(0.94,0.81,0.59,(1.0-fase)*0.44)*cor)

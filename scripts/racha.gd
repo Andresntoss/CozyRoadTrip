@@ -6,6 +6,9 @@ const PREMIO := 100
 const LIMITES := [61.0,96.0,135.0,174.0,218.0]
 const VERDE := 0.70
 const FIM_VERDE := 0.91
+# A janela encolhe geometricamente. O centro continua na mesma velocidade.
+const JANELA_INICIAL := 31.0/13.0*(FIM_VERDE-VERDE)
+const FATOR := 0.60
 var fase := Fase.LIVRE
 var tempo := 0.0
 var marcha := 1
@@ -41,7 +44,30 @@ func iniciar(tipo:int,desvio:float) -> void:
 
 func giro() -> float:
 	var base := 30.0 if marcha==1 else float(LIMITES[marcha-2])*0.85
-	return clampf((velocidade-base)/(LIMITES[marcha-1]-base),0,1)
+	var faixa := float(LIMITES[marcha-1])-base
+	var v := clampf((velocidade-base)/faixa,0,1)
+	if marcha==1 or marcha==5:
+		return v
+	var centro := (VERDE+FIM_VERDE)*0.5
+	var janela := JANELA_INICIAL*pow(FATOR,marcha-1)
+	var largura := janela*(14.0-marcha)/faixa
+	var inicio := centro-largura*0.5
+	var fim := centro+largura*0.5
+	# Acelera antes da faixa e atravessa o verde em velocidade constante.
+	if v<inicio:
+		var t := v/inicio
+		var pico := (FIM_VERDE-VERDE)*inicio/(VERDE*largura)
+		return VERDE*(0.45*t+0.55*pow(t,(pico-0.45)/0.55))
+	if v<=fim:
+		return remap(v,inicio,fim,VERDE,FIM_VERDE)
+	return remap(v,fim,1.0,FIM_VERDE,1.0)
+
+func intensidade() -> float:
+	return clampf((velocidade-30.0)/155.0,0.0,1.0)
+
+func ritmo_visual() -> float:
+	var pulso := maxf(0.0,(efeito-0.5)/0.3) if bonus>0 else 0.0
+	return velocidade/30.0*(1.0+0.84*intensidade()+0.22*pulso)
 
 func trocar() -> void:
 	if fase!=Fase.CORRENDO or marcha>=5 or efeito>0.32:
