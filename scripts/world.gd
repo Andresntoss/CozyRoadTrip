@@ -47,7 +47,17 @@ func _process(delta: float) -> void:
 		var ritmo := racha.ritmo_visual()
 		_distancia += delta*ritmo
 		if racha.fase==Racha.Fase.RESULTADO:
-			trafego.avancar(delta,largura,ritmo)
+			if trafego.fase==Trafego.Fase.SAIDA:
+				# Continua a partir da posição de chegada até sair por inteiro.
+				var destino := -125.0 if racha.venceu else largura+125.0
+				var t := minf(racha.retorno/0.92,1.0)
+				var anterior_x := trafego.x
+				trafego.x = lerpf(racha.x_final,destino,smoothstep(0,1,t))
+				var passo := maxf(0.0,ritmo*delta*Trafego.PISTA+trafego.x-anterior_x)
+				trafego.percurso += passo
+				trafego.giro = fposmod(trafego.giro+passo/13.0,TAU)
+				if t>=1.0:
+					trafego._finalizar()
 		else:
 			trafego.x = _centro()+racha.deslocamento()
 			trafego.percurso += delta*ritmo*racha.rival/racha.velocidade*Trafego.PISTA
@@ -117,12 +127,14 @@ func _velocidade_racha() -> void:
 	var forca := racha.intensidade()
 	var pista := _distancia*Trafego.PISTA
 	var luz := ar.luz(true)
+	var opacidade := 1.0-smoothstep(0,1,racha.retorno)
+	luz.a *= opacidade
 	# Balizadores na margem da pista dão escala à aceleração.
 	for i in range(-1,ceili(largura/217.0)+1):
 		var x := roundf(i*217-fposmod(pista*0.94,217))
 		draw_rect(Rect2(x,88,4,11),Color("e1ddc8")*luz)
 		draw_rect(Rect2(x,90,4,4),Color("27343e")*luz)
-		draw_rect(Rect2(x,91,3,2),Color("ffae4c"))
+		draw_rect(Rect2(x,91,3,2),Color("ffae4c")*Color(1,1,1,opacidade))
 		draw_rect(Rect2(x-15*forca,91,15*forca,2),Color(1,0.7,0.3,0.38*forca))
 	if forca<=0:
 		return

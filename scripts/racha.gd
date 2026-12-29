@@ -1,6 +1,7 @@
 extends RefCounted
 ## Sprint com largada lançada. Velocidades em km/h e distâncias em metros.
 enum Fase { LIVRE, CONTAGEM, CORRENDO, RESULTADO }
+const RETORNO := 4.0
 const META := 400.0
 const PREMIO := 100
 const LIMITES := [61.0,96.0,135.0,174.0,218.0]
@@ -25,8 +26,19 @@ var modelo := 0
 var inicio_x := 0.0
 var teste := false
 var saldo := 0
+var retorno := 0.0
+var velocidade_final := 0.0
+var ritmo_final := 0.0
+var intensidade_final := 0.0
+var x_final := 0.0
+
+func desacelerar(delta:float,cruzeiro:float) -> void:
+	retorno = minf(1.0,retorno+delta/RETORNO)
+	velocidade = lerpf(velocidade_final,cruzeiro,smoothstep(0,1,retorno))
+
 
 func iniciar(tipo:int,desvio:float) -> void:
+	retorno = 0.0
 	modelo = tipo
 	inicio_x = desvio
 	fase = Fase.CONTAGEM
@@ -63,9 +75,17 @@ func giro() -> float:
 	return remap(v,fim,1.0,FIM_VERDE,1.0)
 
 func intensidade() -> float:
+	if fase==Fase.LIVRE:
+		return 0.0
+	if fase==Fase.RESULTADO:
+		return intensidade_final*(1.0-smoothstep(0,1,retorno))
 	return clampf((velocidade-30.0)/155.0,0.0,1.0)
 
 func ritmo_visual() -> float:
+	if fase==Fase.LIVRE:
+		return velocidade/30.0
+	if fase==Fase.RESULTADO:
+		return velocidade/30.0*(1.0+(ritmo_final-1.0)*(1.0-smoothstep(0,1,retorno)))
 	var pulso := maxf(0.0,(efeito-0.5)/0.3) if bonus>0 else 0.0
 	return velocidade/30.0*(1.0+0.84*intensidade()+0.22*pulso)
 
@@ -111,6 +131,9 @@ func avancar(delta:float) -> void:
 		adversario += rival*passo/3.6
 		if passo<dt or maxf(metros,adversario)>=META:
 			venceu = metros>adversario
+			velocidade_final = velocidade
+			intensidade_final = intensidade()
+			ritmo_final = ritmo_visual()*30.0/velocidade
 			fase = Fase.RESULTADO
 
 func deslocamento() -> float:

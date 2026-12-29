@@ -66,8 +66,28 @@ func testar() -> void:
 				saldo += Racha.PREMIO
 			m._process(0.1)
 			verificar(r.saldo==saldo and jogo._j.d.km==0 and t.recuar==r.venceu,"Prêmio e viagem")
-			jogo._process(5)
+			var tempo_final := r.tempo
+			var ritmo := r.ritmo_visual()
+			var x := t.x
+			for quadro in 120:
+				jogo._process(1.0/30)
+				m._process(1.0/30)
+				if r.fase==Racha.Fase.RESULTADO:
+					verificar(r.ritmo_visual()<=ritmo+0.001 and absf(ritmo-r.ritmo_visual())<0.4,"Retorno gradual")
+					ritmo = r.ritmo_visual()
+					verificar(t.x<=x if r.venceu else t.x>=x,"Sentido da saída")
+					x = t.x
+			verificar(t.fase==t.Fase.ESPERA and r.tempo==tempo_final,"Rival fora da tela e tempo preservado")
+			verificar(is_equal_approx(r.velocidade,60.0) and is_equal_approx(r.ritmo_visual(),2.0) and m._centro()==480.0,"Cruzeiro")
 			verificar(r.fase==Racha.Fase.LIVRE and jogo._interface.visible,"Retorno")
+	for alvo in [30,60,90]:
+		var prova := Racha.new()
+		prova.iniciar(0,0)
+		prova.avancar(30)
+		prova.desacelerar(2,alvo)
+		verificar(is_equal_approx(prova.velocidade,(61.0+alvo)/2.0),"Meio do retorno")
+		prova.desacelerar(2,alvo)
+		verificar(is_equal_approx(prova.ritmo_visual(),alvo/30.0) and prova.intensidade()==0,"Fim do retorno")
 	t.iniciar(2,960)
 	jogo._correr()
 	verificar(r.fase==Racha.Fase.LIVRE,"Ciclista")

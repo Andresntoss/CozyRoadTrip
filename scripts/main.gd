@@ -16,7 +16,6 @@ const Jornada = preload("res://criaturas/jornada.gd")
 
 const Racha = World.Racha
 var _pausa_teste := false
-var _resultado := 0.0
 var _interface := Interface.new()
 var _janela: Janela
 var _sessao: Sessao
@@ -93,8 +92,8 @@ func _kmh() -> int:
 func _process(delta: float) -> void:
 	if _mundo.racha.fase!=Racha.Fase.LIVRE:
 		if _mundo.racha.fase==Racha.Fase.RESULTADO:
-			_resultado -= delta
-			if _resultado<=0:
+			_mundo.racha.desacelerar(delta,_kmh())
+			if is_equal_approx(_mundo.racha.retorno,1.0):
 				_voltar_racha()
 		return
 	# Só conta com a viagem em movimento; com o jogo fechado, nada é coletado.
@@ -159,7 +158,7 @@ func _saida_rival() -> void:
 func _chegada() -> void:
 	var r := _mundo.racha
 	_saida_rival()
-	_resultado = 4.0
+	r.x_final = _mundo.trafego.x
 	if r.teste:
 		return
 	_j.logar("Racha","%s • %s • %.2f s • %d trocas perfeitas" % ["Vitória" if r.venceu else "Derrota",_mundo.trafego.NOMES[r.modelo],r.tempo,r.perfeitas])

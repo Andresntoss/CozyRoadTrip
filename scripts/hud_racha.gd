@@ -57,7 +57,7 @@ func _draw() -> void:
 	elif r.fase==Racha.Fase.RESULTADO:
 		var vitoria := "VITÓRIA" if r.teste else "VITÓRIA   +%d moedas" % Racha.PREMIO
 		texto(vitoria if r.venceu else "RIVAL VENCEU",10,27,17,VERDE if r.venceu else OURO)
-		texto("%.2f s   •   %d/4 perfeitas   •   %s   •   Esc para voltar" % [r.tempo,r.perfeitas,"Treino" if r.teste else "Saldo %d" % r.saldo],240,26,13)
+		texto("%.2f s   •   %d/4 perfeitas   •   %s   •   %d km/h   •   Esc" % [r.tempo,r.perfeitas,"Treino" if r.teste else "Saldo %d" % r.saldo,roundi(r.velocidade)],240,26,13)
 	else:
 		texto("%dª   %d km/h" % [r.marcha,r.velocidade],8,26,16)
 		var msg := "Última marcha" if r.marcha==5 else "Troque no verde"

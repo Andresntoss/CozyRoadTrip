@@ -1,6 +1,6 @@
 # Cozy Roadtrip • Decisões
 
-**Revisão 13 · 29/12/2026 · 0.0.18** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
+**Revisão 14 · 29/12/2026 · 0.0.19** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
 
 André define a direção do projeto. Esta revisão registra o escopo do protótipo. A chance de captura de **20% por criatura está aprovada**. Os intervalos de **6 minutos por agrado** e **10 minutos por encontro comum** são provisórios e servem apenas para testes. Só devem ser tratados como definitivos após aprovação explícita de André.
 
@@ -26,7 +26,7 @@ O formato principal é Desktop Companion. Reavaliar um jogo tradicional somente 
 | Arte substituível sem refazer o código | As imagens atuais (geradas no Gemini) são provisórias |
 | Passageiros visuais adiados | Validar a coleção antes de desenhar passageiros |
 
-## Estado da versão 0.0.18
+## Estado da versão 0.0.19
 
 A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem e restaura a pausa anterior ao sair. O jogador pode deixar encontros reservados sem prazo. Não há progresso com o aplicativo fechado.
 
@@ -36,7 +36,7 @@ A interface segue a referência de 1344 × 756 com quatro golpes em duas colunas
 
 ### Tráfego ambiental
 
-O Chevalet Chameleon 69 e o Chevalet Cassete GTi se aproximam pela esquerda, alternam a dianteira por 12 segundos e seguem pela direita. O ciclista usa duas poses e é ultrapassado pelo jogador. Para teste, o primeiro evento ocorre após 15 segundos de movimento. Depois de cada passagem, o próximo intervalo varia entre 35 e 75 segundos. Debug permite substituir o evento atual por qualquer uma das três opções. Durante os 12 segundos lado a lado, clique no rival ou em Racha. O sprint de teste tem 400 m, largada lançada após três segundos, aceleração automática e cinco marchas. Espaço ou o botão troca a marcha. A janela verde de teste dura aproximadamente 500, 300, 180 e 108 ms nas quatro trocas. O efeito visual de aceleração não altera a física do sprint. Esc sai. O vencedor segue à frente. Vitória rende provisoriamente 100 moedas no inventário e derrota não desconta nada. O Diário registra a corrida. F3 alterna rivais em treino sem prêmio nem registro. A viagem e seus temporizadores ficam suspensos durante a prova.
+O Chevalet Chameleon 69 e o Chevalet Cassete GTi se aproximam pela esquerda, alternam a dianteira por 12 segundos e seguem pela direita. O ciclista usa duas poses e é ultrapassado pelo jogador. Para teste, o primeiro evento ocorre após 15 segundos de movimento. Depois de cada passagem, o próximo intervalo varia entre 35 e 75 segundos. Debug permite substituir o evento atual por qualquer uma das três opções. Durante os 12 segundos lado a lado, clique no rival ou em Racha. O sprint de teste tem 400 m, largada lançada após três segundos, aceleração automática e cinco marchas. Espaço ou o botão troca a marcha. A janela verde de teste dura aproximadamente 500, 300, 180 e 108 ms nas quatro trocas. O efeito visual de aceleração não altera a física do sprint. Esc sai. O vencedor segue à frente. Durante os quatro segundos do resultado, a velocidade retorna gradualmente ao cruzeiro anterior, a câmera recentraliza e o rival sai de quadro. Esc pula a transição. Vitória rende provisoriamente 100 moedas no inventário e derrota não desconta nada. O Diário registra a corrida. F3 alterna rivais em treino sem prêmio nem registro. A viagem e seus temporizadores ficam suspensos durante a prova.
 
 ### Luz e clima
 
