@@ -11,6 +11,10 @@ const POS_MOTORISTA := Vector2(113, 11)
 const MARGEM_CARRO := 10
 const CEU: Array[Color] = [Color("aec3c1"), Color("e8d3b4"), Color("fcecc8")]
 
+const Racha = preload("res://scripts/racha.gd")
+var hud := preload("res://scripts/hud_racha.gd").new()
+var racha := hud.r
+signal chegada
 var biomas := preload("res://scripts/biomas.gd").new()
 var trafego := Trafego.new()
 var clima := preload("res://scripts/clima.gd").new()
@@ -27,13 +31,32 @@ var _texturas: Dictionary = {}
 func _ready() -> void:
 	if clima.dados.is_empty():
 		clima.carregar({})
+	hud.trafego = trafego
+	add_child(hud)
 	biomas.carregar()
 	for nome: String in ["carro", "roda", "motorista"]:
 		_texturas[nome] = load("res://arte/%s.png" % nome)
 
 
 func _process(delta: float) -> void:
+	if racha.fase!=Racha.Fase.LIVRE:
+		var anterior := racha.fase
+		racha.avancar(delta)
+		if anterior!=racha.fase and racha.fase==Racha.Fase.RESULTADO:
+			chegada.emit()
+		var ritmo := racha.velocidade/30.0
+		_distancia += delta*ritmo
+		if racha.fase==Racha.Fase.RESULTADO:
+			trafego.avancar(delta,largura,ritmo)
+		else:
+			trafego.x = largura*0.5+racha.deslocamento()
+			trafego.percurso += delta*racha.rival/30.0*Trafego.PISTA
+			trafego.giro = fposmod(trafego.percurso/13.0,TAU)
+		hud.atualizar(largura,false)
+		queue_redraw()
+		return
 	biomas.avancar(delta)
+	hud.atualizar(largura,not pausado and trafego.fase==Trafego.Fase.LADO and trafego.tipo!=Trafego.Tipo.CICLISTA)
 	if pausado:
 		queue_redraw()
 		return
@@ -53,7 +76,10 @@ func _draw() -> void:
 			biomas.objetos(self,_distancia,largura,ar.luz())
 			ar.bruma(self,largura,119,0.46)
 			ar.gotas(self,largura,false,multiplicador,_distancia)
+	if racha.fase!=Racha.Fase.LIVRE:
+		draw_set_transform(Vector2(0,-15))
 	trafego.desenhar(self,false,ar.luz(true),clima.noite)
+	draw_set_transform(Vector2.ZERO)
 	_desenhar_carro()
 	trafego.desenhar(self,true,ar.luz(true),clima.noite)
 	_desenhar_camada(CAMADA_FRENTE[0], CAMADA_FRENTE[1])

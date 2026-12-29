@@ -107,7 +107,7 @@ func atualizar() -> void:
 	encontros.visible = not (_colecao.visible or debug.visible)
 	match _secao:
 		"inventario":
-			encontros.inventario("%s: %d" % [Inventario.NOMES[Inventario.AGRADO], total])
+			encontros.inventario("Agrados: %d     •     Moedas: %d" % [total,_inventario.quantidade(Inventario.MOEDA)])
 		"encontro":
 			encontros.exibir(pendentes,total)
 

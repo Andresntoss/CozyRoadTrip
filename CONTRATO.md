@@ -1,8 +1,8 @@
 # Cozy Roadtrip • Contrato de integração
 
-**Revisão 11 · 28/12/2026 · 0.0.15** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
+**Revisão 12 · 28/12/2026 · 0.0.17** · [Decisões](DECISOES.md) · [Bestiário](BESTIARIO.md)
 
-Este documento descreve a organização modular da 0.0.15 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
+Este documento descreve a organização modular da 0.0.17 após a refatoração. André define a direção do jogo. GPT mantém o conjunto durante o recesso do Claude. Conferir a `main` antes de editar e publicar nela as mudanças de rotina. Usar branches para trabalhos divergentes.
 
 Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da aprovação de André. Manter a lógica de combate independente da interface. Usar sinais para eventos e chamadas diretas para consultas.
 
@@ -18,6 +18,7 @@ Mudanças em `docs/`, `project.godot` e no formato de salvamento dependem da apr
 | [biomas.gd](scripts/biomas.gd) | Distribui peças por camada e célula com semente local, controla a transição de seis segundos e a prévia temporária |
 | [world.gd](scripts/world.gd) e [velocimetro.gd](scripts/velocimetro.gd) | Desenham estrada, carro, velocidade, distância e progresso até o próximo marco especial |
 | [clima.gd](scripts/clima.gd) e [atmosfera.gd](scripts/atmosfera.gd) | O relógio e a semente ficam no campo opcional `clima` do salvamento v3. O mundo desenha os efeitos por camada. A prévia é temporária e usa o mesmo relógio de fundo |
+| [racha.gd](scripts/racha.gd) e [hud_racha.gd](scripts/hud_racha.gd) | Simulam o sprint e exibem convite, marchas, faixa ideal, progresso e resultado. O prêmio usa o item `moeda` do inventário |
 | [trafego.gd](scripts/trafego.gd) | Controla o tráfego e desenha os veículos atrás do jogador e o ciclista à frente. O sinal `trafego_escolhido` do Debug dispara uma passagem. |
 | [inventario.gd](scripts/inventario.gd) | Centraliza as quantidades, adiciona e consome agrados, grava e emite `mudou` |
 | [recrutamento.gd](scripts/recrutamento.gd) | Gera e migra grupos, limita vagas, valida tentativas e entrega as capturas |
@@ -38,6 +39,7 @@ Godot 4.7.2 é a referência do projeto. Usar GDScript tipado, renderizador Comp
 | F1 e F2 | Informações técnicas e alternância de janela sempre visível |
 | F4 ou clique no velocímetro | Alterna 60, 90 e 30 km/h |
 | Espaço | Pausa ou retoma a viagem |
+| F3 | Treina um racha sem prêmio. Durante o sprint, Espaço troca marcha e Esc sai |
 | F5 | Abre ou fecha o duelo local. Em encontro ativo segue a confirmação de fuga |
 | F6 e F7 | Adicionam um agrado e forçam um encontro comum para testes |
 | Debug, abaixo do X | Executa os atalhos por clique e seleciona diretamente uma prévia de clima. Natural retoma o ciclo. O jogo não intercepta F8 |
@@ -87,4 +89,4 @@ godot --headless --script batalha/testes_ia.gd
 - Testar reserva cheia, pausa, marco especial, fuga, captura sem saldo e repetição da mesma tentativa.
 - Verificar em disco a migração e a reabertura com grupo vencido e tentativas parciais.
 - Comparar a sequência de eventos em 1×, 2× e 4× com a mesma semente, perfil e ações. O teto de passos dos testes detecta impasses e não define o vencedor.
-- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.15 foram executados com Godot 4.8.
+- Conferir manualmente janela, foco, escala e retorno à estrada no Windows com Godot 4.7.2. Os testes automatizados da 0.0.17 foram executados com Godot 4.8.

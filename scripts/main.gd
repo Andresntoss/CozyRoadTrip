@@ -14,6 +14,9 @@ const INTERVALO_ENCONTRO := 600.0
 const VELOCIDADES: Array[float] = [2.0, 3.0, 1.0] # média, bônus, lenta
 const Jornada = preload("res://criaturas/jornada.gd")
 
+const Racha = World.Racha
+var _pausa_teste := false
+var _resultado := 0.0
 var _interface := Interface.new()
 var _janela: Janela
 var _sessao: Sessao
@@ -39,6 +42,8 @@ func _ready() -> void:
 	_mundo = World.new()
 	_mundo.clima.carregar(salvamento.dados)
 	add_child(_mundo)
+	_mundo.hud.aceitar.connect(_correr)
+	_mundo.chegada.connect(_chegada)
 	var migrar := not salvamento.dados.has("equipe") or salvamento.dados.has("especiais")
 	_j = Jornada.new(salvamento)
 	_mundo.biomas.iniciar(_j.d.km)
@@ -86,6 +91,12 @@ func _kmh() -> int:
 	return World.kmh(_mundo.multiplicador)
 
 func _process(delta: float) -> void:
+	if _mundo.racha.fase!=Racha.Fase.LIVRE:
+		if _mundo.racha.fase==Racha.Fase.RESULTADO:
+			_resultado -= delta
+			if _resultado<=0:
+				_voltar_racha()
+		return
 	# Só conta com a viagem em movimento; com o jogo fechado, nada é coletado.
 	if not _mundo.pausado:
 		var anterior := floori(_j.d.km)
@@ -122,7 +133,59 @@ func _prever_clima(indice: int) -> void:
 	_mundo.queue_redraw()
 	_interface.previa_clima(_mundo.clima.PREVIAS[indice] if indice else "")
 
+func _unhandled_input(event:InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and _mundo.hud.convite.is_visible_in_tree():
+		var t := _mundo.trafego
+		var largura:float = t.LARGURAS[t.tipo]
+		if Rect2(t.x-largura/2,42,largura,64).has_point(_mundo.get_local_mouse_position()):
+			_correr()
+
+func _correr(teste:=false) -> void:
+	var t := _mundo.trafego
+	if _duelo!=null or _mundo.pausado or t.fase!=t.Fase.LADO or t.tipo==t.Tipo.CICLISTA or _mundo.racha.fase!=Racha.Fase.LIVRE:
+		return
+	_interface.fechar_painel()
+	_interface.hide()
+	_mundo.racha.teste = teste
+	_mundo.racha.iniciar(t.tipo,t.x-_mundo.largura*0.5)
+	_mundo.hud.atualizar(_mundo.largura,false)
+
+func _saida_rival() -> void:
+	var t := _mundo.trafego
+	t.fase = t.Fase.SAIDA
+	t.tempo = 0
+	t.recuar = _mundo.racha.venceu
+
+func _chegada() -> void:
+	var r := _mundo.racha
+	_saida_rival()
+	_resultado = 4.0
+	if r.teste:
+		return
+	_j.logar("Racha","%s • %s • %.2f s • %d trocas perfeitas" % ["Vitória" if r.venceu else "Derrota",_mundo.trafego.NOMES[r.modelo],r.tempo,r.perfeitas])
+	if r.venceu:
+		_inventario.adicionar(Inventario.MOEDA,Racha.PREMIO)
+	else:
+		salvamento.gravar()
+	r.saldo = _inventario.quantidade(Inventario.MOEDA)
+
+func _voltar_racha() -> void:
+	if _mundo.racha.fase!=Racha.Fase.RESULTADO:
+		_saida_rival()
+	if _mundo.racha.teste:
+		_mundo.pausado = _pausa_teste
+	_mundo.racha.fase = Racha.Fase.LIVRE
+	_mundo.hud.atualizar(_mundo.largura,false)
+	_interface.show()
+	_interface.atualizar()
+
 func _executar(codigo: Key) -> void:
+	if _mundo.racha.fase!=Racha.Fase.LIVRE:
+		if codigo==KEY_SPACE:
+			_mundo.racha.trocar()
+		elif codigo==KEY_ESCAPE:
+			_voltar_racha()
+		return
 	if codigo == KEY_F5 or (_duelo != null and codigo == KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
 		if _duelo != null:
@@ -135,6 +198,14 @@ func _executar(codigo: Key) -> void:
 	match codigo:
 		KEY_F1: _interface.alternar_info()
 		KEY_F2: _alternar_topo()
+		KEY_F3:
+			var t := _mundo.trafego
+			_pausa_teste = _mundo.pausado
+			_mundo.pausado = false
+			t.iniciar(1 if t.tipo==t.Tipo.CHAMELEON else 0,_mundo.largura)
+			t.fase = t.Fase.LADO
+			t.x = _mundo.largura*0.5
+			_correr(true)
 		KEY_F4: _acelerar()
 		KEY_F6: _inventario.adicionar(Inventario.AGRADO) # apenas para teste
 		KEY_F7:

@@ -16,6 +16,7 @@ const Ciclista = preload("res://scripts/ciclista.gd")
 const PISTA := 108.0
 const DURACAO := 12.0
 const AMPLITUDE := 92.0
+var recuar := false
 var fase := Fase.ESPERA
 var tipo := Tipo.CHAMELEON
 var x := 0.0
@@ -51,6 +52,7 @@ func _init() -> void:
 func iniciar(indice: int, largura: int) -> void:
 	if indice < 0 or indice >= NOMES.size():
 		return
+	recuar = false
 	tipo = indice as Tipo
 	tempo = 0
 	giro = 0
@@ -102,8 +104,8 @@ func avancar(delta: float, largura: int, ritmo: float) -> void:
 				tempo = 0
 		Fase.SAIDA:
 			var impulso := 1.55 if tipo==Tipo.CHAMELEON else 0.65
-			x += _velocidade*1.65*smoothstep(0,impulso,tempo)*delta
-			if x > largura+120:
+			x += (-1 if recuar else 1)*_velocidade*1.65*smoothstep(0,impulso,tempo)*delta
+			if x > largura+120 or x < -120:
 				_finalizar()
 	var passo := maxf(0.0,estrada*delta+x-anterior)
 	percurso += passo

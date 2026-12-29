@@ -5,7 +5,8 @@ signal mudou
 
 const Salvamento := preload("res://scripts/salvamento.gd")
 const AGRADO := "agrado"
-const NOMES: Dictionary = {AGRADO: "Agrado"}
+const MOEDA := "moeda"
+const NOMES: Dictionary = {AGRADO: "Agrado",MOEDA:"Moeda"}
 
 var _salvamento: Salvamento
 
@@ -36,3 +37,4 @@ func _definir(id: String, qtd: int) -> void:
 	_salvamento.dados["inventario"][id] = qtd
 	_salvamento.gravar()
 	mudou.emit()
+

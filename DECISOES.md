@@ -1,6 +1,6 @@
 # Cozy Roadtrip • Decisões
 
-**Revisão 11 · 28/12/2026 · 0.0.15** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
+**Revisão 12 · 28/12/2026 · 0.0.17** · [Contrato](CONTRATO.md) · [Bestiário](BESTIARIO.md)
 
 André define a direção do projeto. Esta revisão registra o escopo do protótipo. A chance de captura de **20% por criatura está aprovada**. Os intervalos de **6 minutos por agrado** e **10 minutos por encontro comum** são provisórios e servem apenas para testes. Só devem ser tratados como definitivos após aprovação explícita de André.
 
@@ -26,7 +26,7 @@ O formato principal é Desktop Companion. Reavaliar um jogo tradicional somente 
 | Arte substituível sem refazer o código | As imagens atuais (geradas no Gemini) são provisórias |
 | Passageiros visuais adiados | Validar a coleção antes de desenhar passageiros |
 
-## Estado da versão 0.0.15
+## Estado da versão 0.0.17
 
 A estrada continua em movimento com os painéis abertos. O duelo pausa a viagem e restaura a pausa anterior ao sair. O jogador pode deixar encontros reservados sem prazo. Não há progresso com o aplicativo fechado.
 
@@ -36,7 +36,7 @@ A interface segue a referência de 1344 × 756 com quatro golpes em duas colunas
 
 ### Tráfego ambiental
 
-O Chevalet Chameleon 69 e o Chevalet Cassete GTi se aproximam pela esquerda, alternam a dianteira por 12 segundos e seguem pela direita. O ciclista usa duas poses e é ultrapassado pelo jogador. Para teste, o primeiro evento ocorre após 15 segundos de movimento. Depois de cada passagem, o próximo intervalo varia entre 35 e 75 segundos. Debug permite substituir o evento atual por qualquer uma das três opções. O tráfego é visual e independente dos encontros de criaturas. Desafios, dinheiro e rachas ficam para etapas futuras.
+O Chevalet Chameleon 69 e o Chevalet Cassete GTi se aproximam pela esquerda, alternam a dianteira por 12 segundos e seguem pela direita. O ciclista usa duas poses e é ultrapassado pelo jogador. Para teste, o primeiro evento ocorre após 15 segundos de movimento. Depois de cada passagem, o próximo intervalo varia entre 35 e 75 segundos. Debug permite substituir o evento atual por qualquer uma das três opções. Durante os 12 segundos lado a lado, clique no rival ou em Racha. O sprint de teste tem 400 m, largada lançada após três segundos, aceleração automática e cinco marchas. Espaço ou o botão troca a marcha. Esc sai. O vencedor segue à frente. Vitória rende provisoriamente 100 moedas no inventário e derrota não desconta nada. O Diário registra a corrida. F3 alterna rivais em treino sem prêmio nem registro. A viagem e seus temporizadores ficam suspensos durante a prova.
 
 ### Luz e clima
 
@@ -70,7 +70,7 @@ Cada grupo tem três formas básicas distintas. Os IVs e o brilho são sorteados
 
 ### Propostas e pontos em aberto
 
-Passageiros visuais, cronômetro de foco opcional sem bônus, venda manual, proteção automática de shinies, novas rotas, economia e durabilidade continuam fora da versão atual. Personalidades, tamanhos e ovos estão adiados. A faixa inicial foi testada por André no Windows. Permanecem em aberto a avaliação em escalas de 125% e 150% e o perfil de CPU/GPU.
+Passageiros visuais, cronômetro de foco opcional sem bônus, venda manual, proteção automática de shinies, novas rotas, comércio e durabilidade continuam fora da versão atual. Personalidades, tamanhos e ovos estão adiados. A faixa inicial foi testada por André no Windows. Permanecem em aberto a avaliação em escalas de 125% e 150% e o perfil de CPU/GPU.
 
 ## Monster Taming
 
@@ -104,7 +104,7 @@ A fadiga existe para impedir duelos infinitos. A meta de duração é de até 16
 
 ### Tipos e efetividade
 
-Matriz da versão 0.0.15. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
+Matriz da versão 0.0.17. Cada linha representa o atacante. As três relações restantes são neutras, inclusive contra o próprio tipo.
 
 | Tipo | Abrangência | Forte contra | Fraco contra |
 |---|---|---|---|

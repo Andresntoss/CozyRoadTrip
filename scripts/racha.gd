@@ -1,0 +1,93 @@
+extends RefCounted
+## Sprint com largada lançada. Velocidades em km/h e distâncias em metros.
+enum Fase { LIVRE, CONTAGEM, CORRENDO, RESULTADO }
+const META := 400.0
+const PREMIO := 100
+const LIMITES := [61.0,96.0,135.0,174.0,218.0]
+const VERDE := 0.70
+const FIM_VERDE := 0.91
+var fase := Fase.LIVRE
+var tempo := 0.0
+var marcha := 1
+var velocidade := 30.0
+var rival := 30.0
+var metros := 0.0
+var adversario := 0.0
+var venceu := false
+var aviso := ""
+var efeito := 0.0
+var bonus := 0.0
+var perfeitas := 0
+var modelo := 0
+var inicio_x := 0.0
+var teste := false
+var saldo := 0
+
+func iniciar(tipo:int,desvio:float) -> void:
+	modelo = tipo
+	inicio_x = desvio
+	fase = Fase.CONTAGEM
+	tempo = 0
+	marcha = 1
+	velocidade = 30
+	rival = 30
+	metros = 0
+	adversario = 0
+	venceu = false
+	efeito = 0
+	bonus = 0
+	perfeitas = 0
+	aviso = ""
+
+func giro() -> float:
+	var base := 30.0 if marcha==1 else float(LIMITES[marcha-2])*0.85
+	return clampf((velocidade-base)/(LIMITES[marcha-1]-base),0,1)
+
+func trocar() -> void:
+	if fase!=Fase.CORRENDO or marcha>=5 or efeito>0.32:
+		return
+	var rpm := giro()
+	efeito = 0.8
+	if rpm<VERDE:
+		aviso = "Cedo demais"
+		bonus = -8
+	elif rpm>FIM_VERDE:
+		aviso = "Tarde demais"
+		bonus = -5
+	else:
+		aviso = "Perfeita!"
+		bonus = 5
+		perfeitas += 1
+	marcha += 1
+
+func avancar(delta:float) -> void:
+	if fase==Fase.CONTAGEM:
+		tempo += delta
+		if tempo<3:
+			return
+		delta = tempo-3
+		tempo = 0
+		fase = Fase.CORRENDO
+	# Subpassos limitam a diferença entre taxas de quadros.
+	while delta>0 and fase==Fase.CORRENDO:
+		var dt := minf(delta,1.0/120.0)
+		delta -= dt
+		var impulso := bonus if efeito>0 else 0.0
+		efeito = maxf(0,efeito-dt)
+		velocidade = minf(LIMITES[marcha-1],velocidade+(14.0-marcha+impulso)*dt)
+		var aceleracao := 11.5 if modelo==0 else 12.3
+		if rival>105:
+			aceleracao = 10.4 if modelo==0 else 9.0
+		rival = minf(201,rival+aceleracao*dt)
+		var passo := minf(dt,minf((META-metros)*3.6/velocidade,(META-adversario)*3.6/rival))
+		tempo += passo
+		metros += velocidade*passo/3.6
+		adversario += rival*passo/3.6
+		if passo<dt or maxf(metros,adversario)>=META:
+			venceu = metros>adversario
+			fase = Fase.RESULTADO
+
+func deslocamento() -> float:
+	if fase==Fase.CONTAGEM:
+		return inicio_x*(1.0-smoothstep(0,1,tempo))
+	return clampf((adversario-metros)*5.0,-185,185)

@@ -46,6 +46,11 @@ func _ready() -> void:
 		b.pressed.connect(trafego_escolhido.emit.bind(i))
 		trafego.append(b)
 	_titulo("TRÁFEGO",2).position.x = 754
+	var sprint := _botao("F3  •  Testar racha",0,0)
+	sprint.position = Vector2(552,0)
+	sprint.size = Vector2(180,22)
+	sprint.pressed.connect(executar.emit.bind(KEY_F3))
+	comandos[KEY_F3] = sprint
 	var bioma := OptionButton.new()
 	bioma.add_theme_font_size_override("font_size",11)
 	bioma.focus_mode = Control.FOCUS_NONE
