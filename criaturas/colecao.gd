@@ -4,7 +4,7 @@ const CAT = Jornada.CAT
 const ABAS := ["Ficha","Organizar","Equipe","Treino","Bestiário","Tipos"]
 const TIPOS := {"agua":"Água","espirito":"Espírito"}
 var j: Jornada
-var atual := "base2"
+var atual := ""
 var fixo := ""
 var secao := "criaturas"
 var aba := 0
@@ -191,6 +191,20 @@ func atualizar() -> void:
 	if secao == "diario":
 		diario()
 		return
+	# A seleção é temporária. Uma criatura libertada ou usada no treino pode já não existir.
+	if not j.pets.has(atual):
+		atual = ""
+		for id: String in j.equipe:
+			if j.pets.has(id):
+				atual = id
+				break
+		if atual.is_empty():
+			if j.d.colecao.is_empty():
+				rot("Nenhuma criatura na coleção.",45)
+				return
+			atual = j.d.colecao[0].id_individual
+	if not j.pets.has(fixo):
+		fixo = ""
 	var guia := secao == "criaturas" and (aba == 5 or (aba == 4 and detalhe != ""))
 	busca.visible = not guia
 	if not guia:
@@ -274,10 +288,6 @@ func remover(alvos: Array) -> void:
 
 func limpar() -> void:
 	marcados.clear()
-	if not j.pets.has(atual):
-		atual = j.equipe[0]
-	if not j.pets.has(fixo):
-		fixo = ""
 	mostrar("Alterações salvas.")
 
 func organizar(p: Dictionary) -> void:

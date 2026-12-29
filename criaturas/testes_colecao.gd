@@ -24,6 +24,8 @@ func _testar() -> void:
 	var c := cena._interface._colecao
 	_checar(c.is_visible_in_tree() and not cena._mundo.pausado, "Viagem")
 	var j := cena._j
+	_checar(c.atual==j.equipe[0],"Seleção inicial pela equipe")
+	c.selecionar("base2")
 	_checar(c.resumo(j.pets[c.atual]).contains("HP 75"), "Ficha")
 	for i in c.ABAS.size():
 		c.abrir(i)
@@ -133,5 +135,18 @@ func _testar() -> void:
 	antigo.dados.colecao = [{"id_individual":"abc","especie":"marco_lito","iv":{},"ev":{}}]
 	var migrado := Main.Jornada.new(antigo)
 	_checar(migrado.pets.size()==9 and migrado.pets.abc.iv.size()==6,"Migração")
+	var reaberto := Main.new()
+	reaberto.salvamento = Main.Salvamento.new()
+	reaberto.salvamento.pode_gravar = false
+	volta.pets.base2.favorito = false
+	s.pode_gravar = false
+	_checar(volta.liberar(["base2"]),"Libertar Farolento antes de reiniciar")
+	reaberto.salvamento.dados = JSON.parse_string(JSON.stringify(volta.d))
+	root.add_child(reaberto)
+	var painel := reaberto._interface._colecao
+	_checar(painel.atual==volta.equipe[0] and not reaberto._j.pets.has("base2"),"Reabrir sem o Farolento inicial")
+	painel.atual = "base2"
+	reaberto._interface._abrir("viagem")
+	_checar(painel.atual==volta.equipe[0],"Viagem com seleção removida")
 	print("Coleção • %d falhas" % erros)
 	quit(int(erros>0))
